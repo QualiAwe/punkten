@@ -71,6 +71,8 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 .gps{font-size:13px;color:var(--mute);margin:0 0 14px}
 .gps.ok{color:var(--ink)}
 .acc{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ±1–5 m: grönt med metalliskt ljusgrönt sken · ±6–10 m: grönt · ±11–15 m: gult · över 15 m: rött */
+.acc.gg{background:linear-gradient(180deg,#4ade80 0%,#16a34a 45%,#15803d 70%,#22c55e 100%);box-shadow:0 0 0 1px #bbf7d0aa inset,0 0 6px 1px #4ade80cc,0 0 14px 3px #86efac66;text-shadow:0 1px 1px #14532d88}
 .acc.g{background:#15803d}.acc.y{background:#a16207}.acc.r{background:#dc2626}
 .gpsn{font-size:13px;color:var(--mute)}
 #timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0}
@@ -390,7 +392,7 @@ const swTxt = p => { const s = swOf(p); return `N ${Math.round(s.N)} · E ${Math
    * Bara mätningar från när du trycker (±2 s) räknas, och de bästa vägs ihop (vikt 1/noggrannhet²). */
 let gpsRun = false, gpsBusy = false, gpsGen = 0, lastFix = null, recent = [], fixes = [], collecting = false, denied = false, ts = 0;
 let liveEl = null, firstRes = null, posP = null;
-const accCls = a => (a = Math.round(a)) <= 5 ? 'g' : a <= 15 ? 'y' : 'r';   // färgen följer det avrundade värdet som visas
+const accCls = a => (a = Math.round(a)) <= 5 ? 'gg' : a <= 10 ? 'g' : a <= 15 ? 'y' : 'r';   // färgen följer det avrundade värdet som visas
 const accPill = a => `<span class="acc ${accCls(a)}">±${Math.round(a)} m</span>`;
 function gpsTick(gen){
   if (!gpsRun || denied || gen !== gpsGen || gpsBusy || !navigator.geolocation) return;
