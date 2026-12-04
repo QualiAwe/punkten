@@ -39,7 +39,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 #home{--bw:min(62vw,250px);--bt:max(150px,calc(50vh - var(--bw) / 2));text-align:center;padding-top:0;position:relative;min-height:100%}
 @supports (height:1dvh){#home{--bt:max(150px,calc(50dvh - var(--bw) / 2))}}
 #home .brand{position:absolute;top:0;left:0;right:0;margin:0}
-#home #gpsHome{position:absolute;left:0;right:0;top:calc(var(--bt) - 46px);margin:0}
+/* GPS-blocket växer uppåt: dess underkant ligger alltid 26 px ovanför knappen, samma avstånd som från knappen ner till Fyndplats */
+#home #gpsHome{position:absolute;left:0;right:0;top:calc(var(--bt) - 26px);transform:translateY(-100%);margin:0;line-height:1.7}
+#gpsHome .gc{font-variant-numeric:tabular-nums}
 #home #big{position:absolute;left:calc(50% - var(--bw) / 2);top:var(--bt);margin:0}
 #home .lower{padding-top:calc(var(--bt) + var(--bw) + 26px)}
 /* Rubrikband i #004851 som fortsätter från statusraden */
@@ -442,10 +444,13 @@ function updHomeGps(){
   if (denied){ el.textContent = 'Platsåtkomst nekad – tryck här för att försöka igen'; return; }
   if (!navigator.geolocation){ el.textContent = 'GPS stöds inte i den här webbläsaren'; return; }
   const now = Date.now(), r15 = recent.filter(x => now - x.t < 15000);
-  const info = gpsInfo && lastFix ? `<br><span class="gpsn">Senaste ±${Math.round(lastFix.acc)} m för ${Math.round((now - lastFix.t) / 1000)} s sedan · ${recent.length} mätningar senaste minuten</span>` : '';
-  if (r15.length) el.innerHTML = `GPS ${accPill(Math.min(...r15.map(x => x.acc)))}` + info;
-  else if (lastFix && now - lastFix.t < 120000) el.innerHTML = `GPS ${accPill(lastFix.acc)} <span class="gpsn">för ${Math.round((now - lastFix.t) / 1000)} s sedan – söker ny</span>` + info;
-  else el.textContent = 'GPS: söker…';
+  // mätinformationen har alltid sin plats (osynlig tills man trycker), så raderna ovanför står still
+  const info = `<div class="gpsn" style="visibility:${gpsInfo ? 'visible' : 'hidden'}">${lastFix ? `Senaste ±${Math.round(lastFix.acc)} m för ${Math.round((now - lastFix.t) / 1000)} s sedan · ${recent.length} mätningar senaste minuten` : '&nbsp;'}</div>`;
+  // koordinaterna för den noggrannaste mätningen som visas
+  const coord = f => `<div class="gc">${swTxt(f)}</div>`;
+  if (r15.length){ const best = r15.reduce((a, b) => a.acc <= b.acc ? a : b); el.innerHTML = `<div>GPS ${accPill(best.acc)}</div>` + coord(best) + info; }
+  else if (lastFix && now - lastFix.t < 120000) el.innerHTML = `<div>GPS ${accPill(lastFix.acc)} <span class="gpsn">för ${Math.round((now - lastFix.t) / 1000)} s sedan – söker ny</span></div>` + coord(lastFix) + info;
+  else el.innerHTML = `<div>GPS: söker…</div><div class="gc">&nbsp;</div>` + info;
 }
 let gpsInfo = false;
 function startGps(el){
