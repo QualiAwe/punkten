@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Punkten</title>
+<meta name="apple-mobile-web-app-title" content="Punkten">
+<meta name="application-name" content="Punkten">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f4,#0f1511);--card:light-dark(#fff,#18211b);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5b6b61,#9aab9f);--acc:#16a34a;--acc2:#14532d;--rec:#dc2626;--line:light-dark(#dfe6e0,#26332a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{flex:1;overflow-y:auto}
+.view{display:none;padding:20px 18px 40px;max-width:640px;margin:0 auto}
+.view.on{display:block}
+h1{font-size:22px;margin:0 0 16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* Startsida */
+#home{text-align:center;padding-top:8vh}
+#big{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#22c55e,var(--acc2));color:#fff;font-size:clamp(26px,7vw,36px);font-weight:700;box-shadow:0 14px 40px #14532d55,inset 0 -8px 0 #0003;transition:transform .12s}
+#big:active{transform:scale(.96)}
+.namebox{width:min(86vw,340px);margin:28px auto 0;text-align:left}
+.namebox label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px 4px}
+.namewrap{position:relative}
+#pname{width:100%;font:inherit;font-size:18px;min-height:52px;padding:0 48px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#pname:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#pclear{position:absolute;right:4px;top:4px;min-height:44px;width:44px;padding:0;background:none;color:var(--mute);font-size:22px}
+#pclear[hidden]{display:none}
+.pn{font-weight:600}.pn.none{font-weight:400;color:var(--mute);font-style:italic}
+.mode{display:inline-flex;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;gap:4px}
+.mode label{display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-size:18px;cursor:pointer}
+.mode input{width:20px;height:20px;accent-color:var(--acc)}
+.mode label:has(input:checked){background:light-dark(#dcfce7,#14532d)}
+.hint{color:var(--mute);font-size:14px;margin-top:18px}
+/* Inspelning / text */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+.gps{font-size:14px;color:var(--mute);margin:0 0 14px}
+.gps.ok{color:var(--ink)}
+.acc{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc.g{background:#15803d}.acc.y{background:#a16207}.acc.r{background:#dc2626}
+.gpsn{font-size:13px;color:var(--mute)}
+#timer{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--rec);margin-right:10px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+textarea{width:100%;min-height:160px;font:inherit;font-size:17px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;margin-top:18px}
+.row button{flex:1}
+.pri{background:var(--acc);color:#fff;font-weight:600}
+.stop{background:var(--rec);color:#fff;font-weight:600}
+.sec{background:light-dark(#e7ece8,#25302a);color:var(--ink)}
+/* Bibliotek */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.top button{min-height:40px;font-size:14px}
+.group{background:light-dark(#e9efe9,#141c16);border-radius:20px;padding:12px;margin-top:20px}
+.day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;position:sticky;top:0;z-index:1;background:inherit;padding:6px 6px 10px;margin:0;border-bottom:2px solid var(--acc);margin-bottom:12px}
+.day b{font-size:18px}.day b::first-letter{text-transform:uppercase}
+.day span{font-size:14px;color:var(--mute);white-space:nowrap}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.item:last-child{margin-bottom:0}
+.ih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.time{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.kind{font-size:13px;color:var(--mute)}
+.coord{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0 8px;overflow-wrap:anywhere}
+.coord a{color:var(--acc);font-weight:600;white-space:nowrap}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+audio{width:100%;margin:6px 0}
+.del{background:none;color:var(--mute);min-height:36px;padding:0 6px;font-size:14px}
+.del.sure{color:var(--rec);font-weight:700}
+.empty{color:var(--mute);text-align:center;margin-top:40px}
+.artl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:light-dark(#f0fdf4,#132a1b)}
+.artl.miss{background:light-dark(#fef3c7,#3a2e10)}
+.artl b{font-size:17px}
+.artl .no{color:var(--mute);font-style:italic}
+.artl button{min-height:40px;font-size:14px;padding:0 14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#dbeafe,#1e3a5f);color:light-dark(#1e40af,#bfdbfe);white-space:nowrap}
+/* Bestäm arter */
+.dmeta{font-size:14px;color:var(--mute);margin:0 0 6px}
+.dtime{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.dtxt{background:var(--bg);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+#artIn{width:100%;font:inherit;font-size:20px;min-height:56px;padding:0 16px;border-radius:14px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);margin-top:14px}
+#artIn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center;min-height:44px}
+#sug button{min-height:44px;font-size:16px;background:light-dark(#dcfce7,#14532d);color:var(--ink);border-radius:99px}
+#sug .none{color:var(--mute);font-size:14px;align-self:center}
+.cnt{font-size:14px;color:var(--mute);margin:0 0 12px;text-align:center}
+/* Rapportera */
+.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.help summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.help ol{margin:8px 0 4px;padding-left:22px}
+.opt{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);min-height:40px}
+.opt input,.rrow input,.day input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.day label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.rrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.rrow.off{opacity:.6;cursor:default}
+.rrow .rt{font-weight:700;font-variant-numeric:tabular-nums}
+.rrow .ra{font-weight:600}
+.rrow .rs{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.rrow .warn{color:light-dark(#b45309,#fbbf24);font-size:13px;font-weight:600}
+.bar{position:sticky;bottom:0;margin:16px -18px -40px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar #selN{flex:1 1 100%;font-size:14px;color:var(--mute)}
+.bar #send{flex:2 1 200px}
+.bar .sec{flex:1 1 90px}
+button:disabled{opacity:.45;cursor:default}
+#dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+#dlg.on{display:flex}
+#dlg .panel{max-width:480px;width:100%;text-align:left}
+#dlg h2{margin:0 0 10px;font-size:20px}
+#dlg ol{padding-left:22px;margin:8px 0}
+#dlg textarea{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
+/* Flikar */
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border-radius:0;background:none;color:var(--mute);min-height:60px;font-weight:600}
+nav button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="home" class="view on">
+    <button id="big">Punkt</button>
+    <div class="namebox">
+      <label for="pname">Platsnamn</label>
+      <div class="namewrap">
+        <input id="pname" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="T.ex. projekt eller område">
+        <button id="pclear" aria-label="Töm platsnamn" hidden>×</button>
+      </div>
+    </div>
+    <div class="mode" role="radiogroup" aria-label="Typ av punkt">
+      <label><input type="radio" name="mode" value="audio" checked> Ljud</label>
+      <label><input type="radio" name="mode" value="text"> Text</label>
+    </div>
+    <p class="hint" id="gpsHome">GPS: söker…</p>
+  </section>
+
+  <section id="rec" class="view">
+    <div class="panel">
+      <p class="gps" id="gpsA">Hämtar position…</p>
+      <div><span class="dot"></span><span id="timer">0:00</span></div>
+      <p class="hint" style="margin-top:0">Spelar in – max 2 minuter</p>
+      <div class="row">
+        <button class="sec" id="recCancel">Avbryt</button>
+        <button class="stop" id="recStop">Stopp &amp; spara</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="note" class="view">
+    <div class="panel">
+      <p class="gps" id="gpsT">Hämtar position…</p>
+      <textarea id="txt" placeholder="Skriv din notis…" maxlength="2000"></textarea>
+      <div class="row">
+        <button class="sec" id="txtCancel">Avbryt</button>
+        <button class="pri" id="txtSave">Spara</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="lib" class="view">
+    <div class="top">
+      <h1 style="margin:0">Bibliotek</h1>
+      <button class="pri" id="detAll">Bestäm arter</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="det" class="view">
+    <p class="cnt" id="dCnt"></p>
+    <div class="panel">
+      <p class="dmeta"><span class="dtime" id="dTime"></span></p>
+      <p class="dmeta" id="dMeta"></p>
+      <div id="dBody"></div>
+      <label for="artIn" style="display:block;text-align:left;font-weight:600;margin-top:14px">Art</label>
+      <input id="artIn" type="text" maxlength="100" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" placeholder="Skriv artnamn…">
+      <div id="sug"></div>
+      <div class="row">
+        <button class="sec" id="dSkip">Hoppa över</button>
+        <button class="pri" id="dSave">Spara &amp; nästa</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="sec" id="dDone">Klar</button></div>
+    </div>
+  </section>
+
+  <section id="rep" class="view">
+    <h1>Rapportera</h1>
+    <details class="help" id="repHelp">
+      <summary>Så rapporterar du till Artportalen</summary>
+      <ol>
+        <li>Markera fynd nedan – en hel dag eller enstaka punkter.</li>
+        <li>Tryck <b>Skicka till Artportalen</b>. Fynden kopieras och Artportalens importsida öppnas.</li>
+        <li>Logga in, klistra in i rutan och tryck <b>Importera</b>.</li>
+        <li>Fynden hamnar under <b>Granska fynd</b> på ditt konto – kontrollera och publicera där.</li>
+      </ol>
+      <p style="margin:6px 0 0;color:var(--mute)">Engångsinställning på Artportalen (Mina sidor → Inställningar): koordinatsystem <b>SWEREF 99 TM</b> och artnamn på <b>svenska</b>.</p>
+    </details>
+    <label class="opt"><input type="checkbox" id="showSent"> Visa redan skickade fynd</label>
+    <div id="repList"></div>
+    <div class="bar">
+      <span id="selN">0 fynd markerade</span>
+      <button class="pri" id="send" disabled>Skicka till Artportalen</button>
+      <button class="sec" id="share" disabled>Dela</button>
+      <button class="sec" id="dlTsv" disabled>Fil</button>
+      <button class="sec" id="exp">GeoJSON</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="tabHome" class="on">Punkt</button>
+  <button id="tabLib">Bibliotek</button>
+  <button id="tabRep">Rapportera</button>
+</nav>
+<div id="dlg" role="dialog" aria-modal="true"><div class="panel" id="dlgIn"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAX_SEC = 120;
+
+/* ---------- Lagring (IndexedDB) ---------- */
+let dbP = null;
+function db(){
+  if (!dbP) dbP = new Promise((res, rej) => {
+    const r = indexedDB.open('punkter', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p', {keyPath: 'id'});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbP;
+}
+async function tx(mode, fn){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction('p', mode), s = t.objectStore('p');
+    const r = fn(s);
+    t.oncomplete = () => res(r && r.result);
+    t.onerror = () => rej(t.error);
+  });
+}
+const putP = p => tx('readwrite', s => s.put(p));
+const delP = id => tx('readwrite', s => s.delete(id));
+const allP = () => tx('readonly', s => s.getAll());
+const getP = id => tx('readonly', s => s.get(id));
+
+/* ---------- UI-hjälp ---------- */
+const TAB = {home: 'tabHome', rec: 'tabHome', note: 'tabHome', lib: 'tabLib', det: 'tabLib', rep: 'tabRep'};
+function show(v){
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
+  for (const t of ['tabHome', 'tabLib', 'tabRep']) $(t).classList.toggle('on', TAB[v] === t);
+  document.querySelector('main').scrollTop = 0;
+  if (v !== 'det') document.querySelectorAll('#dBody audio').forEach(a => a.pause());
+  if (v === 'lib') render();
+  if (v === 'rep') renderRep();
+  syncGps();
+}
+
+/* ---------- Inlärd artlista (börjar tom, lär sig av det du skriver) ---------- */
+let arter = [];
+try { arter = JSON.parse(localStorage.getItem('arter') || '[]'); } catch(e){ arter = []; }
+function learn(name){
+  if (!name) return;
+  const k = name.toLowerCase();
+  const a = arter.find(x => x.n.toLowerCase() === k);
+  if (a){ a.c++; a.t = Date.now(); a.n = name; } else arter.push({n: name, c: 1, t: Date.now()});
+  try { localStorage.setItem('arter', JSON.stringify(arter)); } catch(e){}
+}
+function suggest(q){
+  q = q.trim().toLowerCase();
+  let list = arter.slice();
+  if (q){
+    list = list.filter(a => a.n.toLowerCase().includes(q));
+    list.sort((a, b) => (b.n.toLowerCase().startsWith(q) - a.n.toLowerCase().startsWith(q)) || b.c - a.c);
+  } else list.sort((a, b) => b.t - a.t);
+  return list.slice(0, 8).filter(a => a.n.toLowerCase() !== q);
+}
+let tt;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- Läge (ljud/text) kommer ihåg ---------- */
+try { const m = localStorage.getItem('mode'); if (m) document.querySelector(`input[value="${m}"]`).checked = true; } catch(e){}
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => { try { localStorage.setItem('mode', r.value); } catch(e){} });
+
+/* ---------- Platsnamn: ligger kvar tills det ändras/töms ---------- */
+const pn = $('pname');
+try { pn.value = localStorage.getItem('pname') || ''; } catch(e){}
+const syncClear = () => { $('pclear').hidden = !pn.value; };
+syncClear();
+pn.oninput = () => { try { localStorage.setItem('pname', pn.value); } catch(e){} syncClear(); };
+pn.onkeydown = e => { if (e.key === 'Enter') pn.blur(); };
+$('pclear').onclick = () => { pn.value = ''; pn.oninput(); pn.focus(); };
+let curName = '';
+
+/* ---------- SWEREF 99 TM (EPSG:3006), Lantmäteriets Gauss–Krüger-formler ---------- */
+function toSweref(lat, lon){
+  const a=6378137, f=1/298.257222101, k0=0.9996, l0=15*Math.PI/180, FE=500000;
+  const e2=f*(2-f), n=f/(2-f), ar=a/(1+n)*(1+n*n/4+n**4/64);
+  const A=e2, B=(5*e2**2-e2**3)/6, C=(104*e2**3-45*e2**4)/120, D=(1237*e2**4)/1260;
+  const b1=n/2-2*n*n/3+5*n**3/16+41*n**4/180, b2=13*n*n/48-3*n**3/5+557*n**4/1440, b3=61*n**3/240-103*n**4/140, b4=49561*n**4/161280;
+  const p=lat*Math.PI/180, dl=lon*Math.PI/180-l0, s=Math.sin(p), c=Math.cos(p);
+  const ps=p-s*c*(A+B*s*s+C*s**4+D*s**6);
+  const xi=Math.atan(Math.tan(ps)/Math.cos(dl)), et=Math.atanh(Math.cos(ps)*Math.sin(dl));
+  const N=k0*ar*(xi+b1*Math.sin(2*xi)*Math.cosh(2*et)+b2*Math.sin(4*xi)*Math.cosh(4*et)+b3*Math.sin(6*xi)*Math.cosh(6*et)+b4*Math.sin(8*xi)*Math.cosh(8*et));
+  const E=k0*ar*(et+b1*Math.cos(2*xi)*Math.sinh(2*et)+b2*Math.cos(4*xi)*Math.sinh(4*et)+b3*Math.cos(6*xi)*Math.sinh(6*et)+b4*Math.cos(8*xi)*Math.sinh(8*et))+FE;
+  return {N,E};
+}
+const swOf = p => (typeof p.sN === 'number') ? {N: p.sN, E: p.sE} : toSweref(p.lat, p.lon);
+const swTxt = p => { const s = swOf(p); return `N ${Math.round(s.N)} · E ${Math.round(s.E)}`; };
+
+/* ---------- GPS ---------- */
+/* GPS
+   1. Förvärmd: GPS följs redan när startsidan är öppen, så mottagaren är redo när du trycker.
+   2. Bara mätningar från när du trycker (±2 s) räknas – ingen gammal position från där du gick.
+   3. Medelvärde: alla bra mätningar under inspelningen vägs ihop (vikt 1/noggrannhet²). */
+let watchId = null, lastFix = null, fixes = [], collecting = false, denied = false, ts = 0;
+let liveEl = null, firstRes = null, posP = null;
+const accCls = a => a <= 5 ? 'g' : a <= 15 ? 'y' : 'r';
+const accPill = a => `<span class="acc ${accCls(a)}">±${Math.round(a)} m</span>`;
+function gpsOn(){
+  if (watchId !== null || !navigator.geolocation || denied) return;
+  watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, {enableHighAccuracy: true, maximumAge: 0, timeout: 30000});
+}
+function gpsOff(){ if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }
+function syncGps(){
+  const v = document.querySelector('.view.on')?.id;
+  (document.visibilityState === 'visible' && (collecting || v === 'home' || v === 'rec' || v === 'note')) ? gpsOn() : gpsOff();
+}
+document.addEventListener('visibilitychange', syncGps);
+function onFix(p){
+  const f = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp || Date.now()};
+  lastFix = f;
+  if (collecting && f.t >= ts - 2000){ fixes.push(f); if (firstRes){ firstRes(); firstRes = null; } updLive(); }
+  updHomeGps();
+}
+function onGpsErr(err){
+  if (err.code === 1){ denied = true; gpsOff(); if (firstRes){ firstRes(); firstRes = null; } }
+  updHomeGps(); updLive();
+}
+function combine(){
+  if (!fixes.length) return null;
+  const best = Math.min(...fixes.map(f => f.acc));
+  const use = fixes.filter(f => f.acc <= Math.max(best * 1.5, best + 3));
+  let W = 0, la = 0, lo = 0;
+  for (const f of use){ const w = 1 / (f.acc * f.acc); W += w; la += f.lat * w; lo += f.lon * w; }
+  const r = {lat: la / W, lon: lo / W, acc: Math.max(1, Math.round(best)), nfix: use.length};
+  const sw = toSweref(r.lat, r.lon); r.sN = Math.round(sw.N * 100) / 100; r.sE = Math.round(sw.E * 100) / 100;
+  return r;
+}
+function updLive(){
+  if (!liveEl || !collecting) return;
+  const c = combine();
+  if (!c){ liveEl.className = 'gps'; liveEl.textContent = denied ? 'Platsåtkomst nekad – sparas utan position' : !navigator.geolocation ? 'GPS stöds inte – sparas utan position' : 'Söker GPS…'; return; }
+  liveEl.className = 'gps ok';
+  liveEl.innerHTML = `📍 ${swTxt(c)} ${accPill(c.acc)}<br><span class="gpsn">${c.nfix} ${c.nfix === 1 ? 'mätning' : 'mätningar'}${c.acc > 15 ? ' · vänta gärna några sekunder' : ''}</span>`;
+}
+function updHomeGps(){
+  const el = $('gpsHome'); if (!el) return;
+  if (denied) el.textContent = 'Platsåtkomst nekad – tillåt plats för att spara position';
+  else if (!navigator.geolocation) el.textContent = 'GPS stöds inte i den här webbläsaren';
+  else if (!lastFix || Date.now() - lastFix.t > 15000) el.textContent = 'GPS: söker…';
+  else el.innerHTML = `GPS redo ${accPill(lastFix.acc)}`;
+}
+function startGps(el){
+  liveEl = el; collecting = true; fixes = [];
+  if (lastFix && lastFix.t >= ts - 2000) fixes.push(lastFix);
+  posP = new Promise(r => { firstRes = r; if (fixes.length || denied || !navigator.geolocation){ r(); firstRes = null; } });
+  // Starta om bevakningen och be om en färsk mätning direkt – står telefonen still
+  // skickar vissa telefoner (t.ex. iPhone) annars inga nya mätningar.
+  gpsOff(); gpsOn();
+  if (navigator.geolocation && !denied) navigator.geolocation.getCurrentPosition(onFix, () => {}, {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
+  updLive();
+}
+function cancelGps(){ collecting = false; fixes = []; liveEl = null; syncGps(); }
+async function finalPos(){
+  // vänta max 8 s extra om ingen mätning hunnit komma
+  if (!fixes.length) await Promise.race([posP, new Promise(r => setTimeout(r, 8000))]);
+  // Reserv: kom ingen ny mätning men telefonen hade en alldeles nyss (står still), använd den
+  if (!fixes.length && lastFix && Date.now() - lastFix.t < 15000) fixes.push(lastFix);
+  const p = combine();
+  cancelGps();
+  return p;
+}
+
+/* ---------- Ny punkt ---------- */
+$('big').onclick = () => {
+  ts = Date.now();
+  curName = pn.value.trim();
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  if (mode === 'text'){
+    show('note'); startGps($('gpsT')); $('txt').value = ''; setTimeout(() => $('txt').focus(), 50);
+  } else startRec();
+};
+
+/* Text */
+$('txtCancel').onclick = () => { cancelGps(); show('home'); };
+$('txtSave').onclick = async () => {
+  const text = $('txt').value.trim();
+  if (!text){ toast('Skriv något först'); return; }
+  $('txtSave').disabled = true; $('txtSave').textContent = 'Sparar…';
+  const p = await finalPos();
+  await putP({id: ts + '-' + Math.random().toString(36).slice(2,6), ts, name: curName, type: 'text', text, ...(p || {})});
+  $('txtSave').disabled = false; $('txtSave').textContent = 'Spara';
+  toast(p ? 'Punkt sparad' : 'Sparad utan position'); show('home');
+};
+
+/* Ljud */
+let mr = null, chunks = [], stream = null, tick = null, cancelled = false;
+function pickMime(){
+  if (!window.MediaRecorder) return '';
+  for (const m of ['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg']) if (MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+async function startRec(){
+  if (!navigator.mediaDevices || !window.MediaRecorder){ toast('Ljudinspelning stöds inte här'); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch(e){ toast('Mikrofonåtkomst nekad'); return; }
+  chunks = []; cancelled = false;
+  const mime = pickMime();
+  try { mr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined); }
+  catch(e){ try { mr = new MediaRecorder(stream); } catch(e2){ stream.getTracks().forEach(t => t.stop()); toast('Ljudinspelning stöds inte här'); return; } }
+  show('rec'); startGps($('gpsA'));
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = saveRec;
+  mr.start();
+  const t0 = Date.now(); $('timer').textContent = '0:00';
+  tick = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('timer').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+    if (s >= MAX_SEC) stopRec();
+  }, 250);
+}
+function stopRec(){
+  clearInterval(tick);
+  if (mr && mr.state !== 'inactive') mr.stop();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+}
+async function saveRec(){
+  if (cancelled){ cancelGps(); show('home'); return; }
+  const type = mr.mimeType || 'audio/webm';
+  const blob = new Blob(chunks, {type});
+  $('recStop').disabled = true; $('recStop').textContent = 'Sparar…';
+  const p = await finalPos();
+  await putP({id: ts + '-' + Math.random().toString(36).slice(2,6), ts, name: curName, type: 'audio', audio: blob, mime: type, dur: $('timer').textContent, ...(p || {})});
+  $('recStop').disabled = false; $('recStop').textContent = 'Stopp & spara';
+  toast(p ? 'Punkt sparad' : 'Sparad utan position'); show('home');
+}
+$('recStop').onclick = stopRec;
+$('recCancel').onclick = () => { cancelled = true; stopRec(); };
+
+/* ---------- Bibliotek ---------- */
+let urls = [];
+const wdF = new Intl.DateTimeFormat('sv-SE', {weekday: 'long'});
+const p2 = n => String(n).padStart(2, '0');
+const isoDay = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const hms = d => p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+async function render(){
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  let items = [];
+  try { items = await allP(); } catch(e){ $('list').innerHTML = '<p class="empty">Kunde inte läsa sparade punkter i den här webbläsaren.</p>'; return; }
+  items.sort((a, b) => b.ts - a.ts);
+  $('tabLib').textContent = `Bibliotek (${items.length})`;
+  if (!items.length){ $('list').innerHTML = '<p class="empty">Inga punkter ännu. Tryck på ”Punkt” för att börja.</p>'; return; }
+  // Gruppera alla punkter per kalenderdag (lokal tid)
+  const groups = new Map();
+  for (const p of items){
+    const d = new Date(p.ts);
+    const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  }
+  const now = new Date(), yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  let html = '';
+  for (const list of groups.values()){
+    const d0 = new Date(list[0].ts);
+    const rel = same(d0, now) ? 'idag · ' : same(d0, yest) ? 'igår · ' : '';
+    html += `<section class="group"><h2 class="day"><b>${esc(isoDay(d0))}</b><span>${esc(rel + wdF.format(d0))} · ${list.length} ${list.length === 1 ? 'punkt' : 'punkter'}</span></h2>`;
+    html += list.map(itemHtml).join('');
+    html += '</section>';
+  }
+  $('list').innerHTML = html;
+  const miss = items.filter(p => !p.art).length;
+  $('detAll').textContent = miss ? `Bestäm arter (${miss})` : 'Alla har art';
+  $('detAll').disabled = !miss;
+}
+function itemHtml(p){
+    const d = new Date(p.ts);
+    let html = '';
+    const has = typeof p.lat === 'number';
+    const coord = has
+      ? `SWEREF 99 TM: ${swTxt(p)} · ±${esc(p.acc)} m${p.nfix > 1 ? ` (medel av ${esc(p.nfix)})` : ''} · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Visa på karta</a>`
+      : 'Ingen position';
+    let body = '';
+    if (p.type === 'audio' && p.audio){ const u = URL.createObjectURL(p.audio); urls.push(u); body = `<audio controls preload="metadata" src="${u}"></audio>`; }
+    else body = `<div class="txt">${esc(p.text || '')}</div>`;
+    html += `<div class="item"><div class="ih"><span><span class="time">${esc(hms(d))}</span> ${p.name ? `<span class="pn">”${esc(p.name)}”</span>` : '<span class="pn none">(ingen text)</span>'}</span><span class="kind">${p.type === 'audio' ? '🎙 Ljud ' + esc(p.dur || '') : '✏️ Text'}</span></div>
+      <div class="coord">${coord}</div>${body}
+      <div class="artl${p.art ? '' : ' miss'}"><span>${p.art ? `🌿 <b>${esc(p.art)}</b>` : '<span class="no">Ingen art angiven</span>'}${p.sent ? ` <span class="badge">Skickad ${esc(isoDay(new Date(p.sent)))}</span>` : ''}</span>
+        <button class="sec artbtn" data-id="${esc(p.id)}">${p.art ? 'Ändra art' : 'Bestäm art'}</button></div>
+      <div style="text-align:right"><button class="del" data-id="${esc(p.id)}">Radera</button></div></div>`;
+    return html;
+}
+$('detAll').onclick = async () => {
+  const items = (await allP()).filter(p => !p.art).sort((a, b) => a.ts - b.ts);
+  openDet(items.map(p => p.id));
+};
+$('list').onclick = async e => {
+  const ab = e.target.closest('.artbtn'); if (ab){ openDet([ab.dataset.id]); return; }
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = 'Tryck igen för att radera'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Radera'; }, 3000); return; }
+  await delP(b.dataset.id); toast('Raderad'); render();
+};
+
+/* ---------- Bestäm arter: en punkt i taget ---------- */
+let dq = [], di = 0, dCur = null, dUrl = null;
+function openDet(ids){
+  if (!ids.length){ toast('Inga punkter att bestämma'); return; }
+  dq = ids; di = 0; show('det'); loadDet();
+}
+async function loadDet(){
+  const old = $('dBody').querySelector('audio'); if (old) old.pause();
+  if (dUrl){ URL.revokeObjectURL(dUrl); dUrl = null; }
+  if (di >= dq.length){ toast(dq.length > 1 ? 'Klart – alla genomgångna' : 'Sparat'); show('lib'); return; }
+  const p = await getP(dq[di]);
+  if (!p){ di++; return loadDet(); }
+  dCur = p;
+  const d = new Date(p.ts);
+  $('dCnt').textContent = dq.length > 1 ? `Punkt ${di + 1} av ${dq.length}` : '';
+  $('dTime').textContent = isoDay(d) + ' ' + hms(d);
+  $('dMeta').textContent = (p.name ? p.name + ' · ' : '') + (typeof p.lat === 'number' ? swTxt(p) : 'Ingen position');
+  if (p.type === 'audio' && p.audio){
+    dUrl = URL.createObjectURL(p.audio);
+    $('dBody').innerHTML = `<audio controls src="${dUrl}"></audio>`;
+    const a = $('dBody').querySelector('audio'); a.play().catch(() => {});
+  } else {
+    $('dBody').innerHTML = '';
+    const t = document.createElement('div'); t.className = 'dtxt'; t.textContent = p.text || ''; $('dBody').appendChild(t);
+  }
+  $('artIn').value = p.art || (p.type === 'text' ? (p.text || '').split('\n')[0].trim().slice(0, 100) : '');
+  renderSug();
+  $('dSave').textContent = di < dq.length - 1 ? 'Spara & nästa' : 'Spara';
+  $('artIn').focus();
+}
+function renderSug(){
+  const s = suggest($('artIn').value);
+  $('sug').innerHTML = s.length ? s.map(a => `<button type="button" data-n="${esc(a.n)}">${esc(a.n)}</button>`).join('')
+    : `<span class="none">${arter.length ? 'Inga förslag – skriv hela namnet' : 'Förslag dyker upp när du har bestämt några arter'}</span>`;
+}
+$('artIn').oninput = renderSug;
+$('artIn').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('dSave').click(); } };
+$('sug').onclick = e => { const b = e.target.closest('button[data-n]'); if (!b) return; $('artIn').value = b.dataset.n; $('dSave').click(); };
+$('dSave').onclick = async () => {
+  if (!dCur) return;
+  const v = $('artIn').value.trim().replace(/\s+/g, ' ');
+  if (v){ dCur.art = v; learn(v); } else delete dCur.art;
+  await putP(dCur);
+  di++; loadDet();
+};
+$('dSkip').onclick = () => { di++; loadDet(); };
+$('dDone').onclick = () => show('lib');
+
+/* ---------- Rapportera till Artportalen ---------- */
+const AP_URL = 'https://www.artportalen.se/ImportSighting';
+// Kolumnrubriker exakt som i Artportalens fyndmall (ap2_template_sv, v4.17, bladet "Alla arter")
+const COLS = ['Artnamn', 'Antal', 'Lokalnamn', 'Ost', 'Nord', 'Noggrannhet', 'Startdatum', 'Starttid', 'Slutdatum', 'Sluttid', 'Publik kommentar'];
+// Tillåtna noggrannhetsvärden i mallen – GPS-värdet avrundas uppåt till närmaste
+const NOGG = [1, 5, 10, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 2500, 3000, 5000];
+const nogg = m => NOGG.find(v => v >= (m || 10)) || 5000;
+const hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+const clean = s => String(s || '').replace(/[\t\r\n]+/g, ' ').trim();
+const okPos = p => typeof p.lat === 'number';
+let repItems = new Map(), sel = new Set();
+
+function tsv(ids){
+  const rows = ids.map(id => repItems.get(id)).filter(Boolean).sort((a, b) => a.ts - b.ts).map(p => {
+    const d = new Date(p.ts), s = swOf(p), day = isoDay(d), t = hm(d);
+    const comment = p.type === 'text' && p.text && clean(p.text).toLowerCase() !== p.art.toLowerCase() ? clean(p.text) : '';
+    return [clean(p.art), '', clean(p.name) || `Punkt ${day} ${t}`, Math.round(s.E), Math.round(s.N), nogg(p.acc), day, t, day, t, comment].join('\t');
+  });
+  return [COLS.join('\t'), ...rows].join('\r\n');
+}
+
+async function renderRep(){
+  let items = [];
+  try { items = await allP(); } catch(e){ $('repList').innerHTML = '<p class="empty">Kunde inte läsa sparade punkter.</p>'; return; }
+  repItems = new Map(items.map(p => [p.id, p]));
+  const showSent = $('showSent').checked;
+  const vis = items.filter(p => showSent || !p.sent).sort((a, b) => b.ts - a.ts);
+  for (const id of [...sel]){ const p = repItems.get(id); if (!p || !p.art || !okPos(p) || (p.sent && !showSent)) sel.delete(id); }
+  if (!vis.length){
+    $('repList').innerHTML = `<p class="empty">${items.length ? 'Alla fynd är redan skickade. Bocka i ”Visa redan skickade” för att se dem.' : 'Inga punkter ännu.'}</p>`;
+    updBar(); return;
+  }
+  const groups = new Map();
+  for (const p of vis){ const k = isoDay(new Date(p.ts)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  let html = '';
+  for (const [day, list] of groups){
+    const ok = list.filter(p => p.art && okPos(p));
+    html += `<section class="group"><h2 class="day"><label><input type="checkbox" data-day="${esc(day)}" ${ok.length ? '' : 'disabled'}><b>${esc(day)}</b></label><span>${esc(wdF.format(new Date(list[0].ts)))} · ${ok.length} av ${list.length} klara</span></h2>`;
+    for (const p of list){
+      const d = new Date(p.ts), can = p.art && okPos(p);
+      const warn = !p.art ? 'Saknar art' : !okPos(p) ? 'Saknar position' : '';
+      html += `<label class="rrow${can ? '' : ' off'}"><input type="checkbox" data-id="${esc(p.id)}" ${can ? '' : 'disabled'} ${sel.has(p.id) ? 'checked' : ''}>
+        <span style="flex:1"><span class="rt">${esc(hms(d))}</span> · <span class="ra">${p.art ? esc(p.art) : '–'}</span>
+        ${p.sent ? `<span class="badge">Skickad ${esc(isoDay(new Date(p.sent)))}</span>` : ''}
+        <br><span class="rs">${esc(p.name || 'Inget platsnamn')}${okPos(p) ? ' · ' + esc(swTxt(p)) : ''}</span>
+        ${warn ? `<br><span class="warn">${warn}</span>` : ''}</span></label>`;
+    }
+    html += '</section>';
+  }
+  $('repList').innerHTML = html;
+  updBar();
+}
+function updBar(){
+  document.querySelectorAll('#repList input[data-day]').forEach(cb => {
+    const boxes = [...cb.closest('.group').querySelectorAll('input[data-id]:not(:disabled)')];
+    const n = boxes.filter(b => b.checked).length;
+    cb.checked = boxes.length > 0 && n === boxes.length; cb.indeterminate = n > 0 && n < boxes.length;
+  });
+  const n = sel.size;
+  $('selN').textContent = n ? `${n} fynd markerade` : 'Markera fynd att rapportera';
+  for (const b of ['send', 'share', 'dlTsv']) $(b).disabled = !n;
+}
+$('repList').onchange = e => {
+  const t = e.target;
+  if (t.dataset.day){
+    t.closest('.group').querySelectorAll('input[data-id]:not(:disabled)').forEach(b => { b.checked = t.checked; t.checked ? sel.add(b.dataset.id) : sel.delete(b.dataset.id); });
+  } else if (t.dataset.id){ t.checked ? sel.add(t.dataset.id) : sel.delete(t.dataset.id); }
+  updBar();
+};
+$('showSent').onchange = renderRep;
+
+/* Dialog */
+function dialog(html){ $('dlgIn').innerHTML = html; $('dlg').classList.add('on'); }
+function closeDlg(){ $('dlg').classList.remove('on'); }
+$('dlg').onclick = async e => {
+  if (e.target.id === 'dlg' || e.target.closest('[data-act=close]')) return closeDlg();
+  if (e.target.closest('[data-act=mark]')){
+    const now = Date.now(), ids = [...sel];
+    for (const id of ids){ const p = repItems.get(id); if (p){ p.sent = now; await putP(p); } }
+    sel.clear(); closeDlg(); toast(`${ids.length} fynd markerade som skickade`); renderRep();
+  }
+  if (e.target.closest('[data-act=copy]')){
+    const ta = $('dlgIn').querySelector('textarea'); ta.select();
+    navigator.clipboard?.writeText(ta.value).then(() => toast('Kopierat'), () => toast('Markera texten och kopiera manuellt'));
+  }
+};
+const markBtns = n => `<div class="row"><button class="sec" data-act="close">Inte än</button><button class="pri" data-act="mark">Markera ${n} som skickade</button></div>`;
+
+$('send').onclick = () => {
+  const ids = [...sel], text = tsv(ids);
+  // Kopiera och öppna i samma tryck (krävs av mobilernas webbläsare)
+  let copied = Promise.resolve(false);
+  try { copied = navigator.clipboard.writeText(text).then(() => true, () => false); } catch(e){}
+  window.open(AP_URL, '_blank', 'noopener');
+  copied.then(ok => dialog(`<h2>${ok ? `${ids.length} fynd kopierade` : 'Kopiera fynden'}</h2>
+    ${ok ? '' : `<p>Webbläsaren tillät inte automatisk kopiering. Kopiera texten här:</p><textarea readonly>${esc(text)}</textarea><div class="row" style="margin-top:8px"><button class="sec" data-act="copy">Kopiera</button></div>`}
+    <ol><li>Logga in på Artportalen i fliken som öppnades (öppnades ingen? <a href="${AP_URL}" target="_blank" rel="noopener">tryck här</a>).</li>
+    <li>Klistra in i rutan (håll fingret i rutan → Klistra in) och tryck <b>Importera</b>.</li>
+    <li>Kontrollera och publicera under <b>Granska fynd</b>.</li></ol>
+    <p style="color:var(--mute);font-size:14px">När importen gått igenom: markera fynden som skickade så rapporteras de inte två gånger.</p>${markBtns(ids.length)}`));
+};
+$('share').onclick = async () => {
+  const ids = [...sel], text = tsv(ids);
+  if (navigator.share){
+    try { await navigator.share({title: 'Punkten – fynd till Artportalen', text}); }
+    catch(e){ if (e.name === 'AbortError') return; }
+  } else {
+    try { await navigator.clipboard.writeText(text); toast('Kopierat – klistra in där du vill'); } catch(e){ toast('Kunde inte dela här'); return; }
+  }
+  dialog(`<h2>Fynden delade</h2><p>Klistra in texten på Artportalens importsida (<a href="${AP_URL}" target="_blank" rel="noopener">${AP_URL.replace('https://', '')}</a>) när du är vid datorn.</p>${markBtns(ids.length)}`);
+};
+$('dlTsv').onclick = () => {
+  const ids = [...sel];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + tsv(ids)], {type: 'text/plain;charset=utf-8'}));
+  a.download = `punkten-artportalen-${isoDay(new Date())}.txt`; document.body.appendChild(a); a.click(); a.remove();
+  dialog(`<h2>Fil sparad</h2><p>Öppna filen, markera allt, kopiera och klistra in på Artportalens importsida (<a href="${AP_URL}" target="_blank" rel="noopener">${AP_URL.replace('https://', '')}</a>).</p>${markBtns(ids.length)}`);
+};
+
+/* Export: GeoJSON med alla punkter (ljud ingår inte, bara tid/text/position) */
+$('exp').onclick = async () => {
+  const items = (await allP()).sort((a, b) => a.ts - b.ts);
+  const gj = {type: 'FeatureCollection', crs: {type: 'name', properties: {name: 'urn:ogc:def:crs:EPSG::3006'}}, features: items.filter(p => typeof p.lat === 'number').map(p => ({
+    type: 'Feature', geometry: {type: 'Point', coordinates: (s => [Math.round(s.E * 100) / 100, Math.round(s.N * 100) / 100])(swOf(p))},
+    properties: {tid: isoDay(new Date(p.ts)) + ' ' + hms(new Date(p.ts)), platsnamn: p.name || '', art: p.art || '', skickad: p.sent ? isoDay(new Date(p.sent)) : '', typ: p.type === 'audio' ? 'ljud' : 'text', text: p.text || '', noggrannhet_m: p.acc, wgs84_lat: p.lat, wgs84_lon: p.lon}
+  }))};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(gj, null, 2)], {type: 'application/geo+json'}));
+  a.download = 'punkten.geojson'; document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* Flikar */
+$('tabHome').onclick = () => { if (mr && mr.state === 'recording') return; show('home'); };
+$('tabLib').onclick = () => { if (mr && mr.state === 'recording') return; show('lib'); };
+$('tabRep').onclick = () => { if (mr && mr.state === 'recording') return; show('rep'); };
+allP().then(i => $('tabLib').textContent = `Bibliotek (${i.length})`).catch(() => {});
+syncGps(); updHomeGps(); setInterval(updHomeGps, 5000);
+
+/* Offline: service worker cachar appen så den startar utan täckning */
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Be webbläsaren att inte rensa sparade punkter automatiskt */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+}
+</script>
+</body>
