@@ -21,3 +21,8 @@ Mina sidor → Inställningar: koordinatsystem **SWEREF 99 TM** och artnamn på 
 Statisk sida utan byggsteg. På Cloudflare Pages: framework preset **None**, build command tomt, build output directory `/`.
 
 Höj `VERSION` i `sw.js` vid varje uppdatering, så att installerade mobiler hämtar den nya versionen.
+
+## Färger och typsnitt
+- Färger: #004851 (mörk petrol) och #007680 (teal).
+- Rubriker: Roboto Bold. Mindre rubriker: Arial Bold. Text: Arial.
+- Typsnitten ligger i `fonts/` så att de fungerar offline. Där Arial saknas (Android) används Punkten Sans, en bantad Liberation Sans som har samma mått som Arial. Både Roboto och Liberation Sans är licensierade under SIL Open Font License (se licensfilerna i `fonts/`).
