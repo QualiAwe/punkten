@@ -34,16 +34,23 @@ h1{font-size:19px;margin:0 0 12px}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* Startsida */
-#home{text-align:center;padding-top:0}
+/* Knappens mittpunkt ligger mitt på skärmen, där startbildens ikon visas.
+   --bw = knappens storlek, --bt = knappens överkant (aldrig så högt att den krockar med rubriken). */
+#home{--bw:min(62vw,250px);--bt:max(150px,calc(50vh - var(--bw) / 2));text-align:center;padding-top:0;position:relative;min-height:100%}
+@supports (height:1dvh){#home{--bt:max(150px,calc(50dvh - var(--bw) / 2))}}
+#home .brand{position:absolute;top:0;left:0;right:0;margin:0}
+#home #gpsHome{position:absolute;left:0;right:0;top:calc(var(--bt) - 46px);margin:0}
+#home #big{position:absolute;left:calc(50% - var(--bw) / 2);top:var(--bt);margin:0}
+#home .lower{padding-top:calc(var(--bt) + var(--bw) + 26px)}
 /* Rubrikband i #004851 som fortsätter från statusraden */
 .brand{margin:0 -16px;padding:16px 16px 18px;background:var(--acc2);color:#fff;font-size:34px;line-height:1.1;letter-spacing:.2px}
 /* Stora knappen i samma design som appikonen: teal knapp, vit cirkel, mörk mittpunkt */
-#big{position:relative;margin-top:7vh;width:min(62vw,250px);aspect-ratio:1;padding:0;border-radius:50%;background:radial-gradient(circle closest-side,var(--acc) 88%,var(--acc2) 100%);box-shadow:0 14px 40px #00485166,inset 0 -8px 0 #0003;transition:transform .12s}
+#big{position:relative;width:var(--bw,min(62vw,250px));aspect-ratio:1;padding:0;border-radius:50%;background:radial-gradient(circle closest-side,var(--acc) 88%,var(--acc2) 100%);box-shadow:0 14px 40px #00485166,inset 0 -8px 0 #0003;transition:transform .12s}
 #big::before,#big::after{content:'';position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
 #big::before{width:30.5%;aspect-ratio:1;background:#fff}
 #big::after{width:12.5%;aspect-ratio:1;background:var(--acc2)}
 #big:active{transform:scale(.96)}
-.namebox{width:min(86vw,340px);margin:28px auto 0;text-align:left}
+.namebox{width:min(86vw,340px);margin:0 auto;text-align:left}
 .namebox label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px 4px}
 .namewrap{position:relative}
 #pname{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 48px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -170,7 +177,9 @@ nav button.on{color:var(--acct)}
 <main>
   <section id="home" class="view on">
     <h1 class="brand">Punkten</h1>
+    <p class="hint" id="gpsHome">GPS: söker…</p>
     <button id="big" aria-label="Ny punkt"></button>
+    <div class="lower">
     <div class="namebox">
       <label for="pname">Fyndplats</label>
       <div class="namewrap">
@@ -182,7 +191,7 @@ nav button.on{color:var(--acct)}
       <label><input type="radio" name="mode" value="audio" checked> Ljud</label>
       <label><input type="radio" name="mode" value="text"> Text</label>
     </div>
-    <p class="hint" id="gpsHome">GPS: söker…</p>
+    </div>
   </section>
 
   <section id="rec" class="view">
@@ -434,7 +443,7 @@ function updHomeGps(){
   if (!navigator.geolocation){ el.textContent = 'GPS stöds inte i den här webbläsaren'; return; }
   const now = Date.now(), r15 = recent.filter(x => now - x.t < 15000);
   const info = gpsInfo && lastFix ? `<br><span class="gpsn">Senaste ±${Math.round(lastFix.acc)} m för ${Math.round((now - lastFix.t) / 1000)} s sedan · ${recent.length} mätningar senaste minuten</span>` : '';
-  if (r15.length) el.innerHTML = `GPS redo ${accPill(Math.min(...r15.map(x => x.acc)))}` + info;
+  if (r15.length) el.innerHTML = `GPS ${accPill(Math.min(...r15.map(x => x.acc)))}` + info;
   else if (lastFix && now - lastFix.t < 120000) el.innerHTML = `GPS ${accPill(lastFix.acc)} <span class="gpsn">för ${Math.round((now - lastFix.t) / 1000)} s sedan – söker ny</span>` + info;
   else el.textContent = 'GPS: söker…';
 }
