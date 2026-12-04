@@ -54,6 +54,12 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 textarea{width:100%;min-height:140px;font:inherit;font-size:16px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .row{display:flex;gap:10px;margin-top:18px}
 .row button{flex:1}
+.panel .row button{padding:0 8px;font-size:14px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:light-dark(#0000000d,#ffffff0d);display:block}
+.bigpho{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#000}
+.dllink{display:inline-block;font-size:14px;color:var(--acc);font-weight:600;min-height:40px;line-height:40px}
+.panel .row .plus{font-size:30px;font-weight:500;line-height:1}
 .pri{background:var(--acc);color:#fff;font-weight:600}
 .stop{background:var(--rec);color:#fff;font-weight:600}
 .sec{background:light-dark(#e7ece8,#25302a);color:var(--ink)}
@@ -119,6 +125,16 @@ audio{width:100%;margin:6px 0}
 .bar #send{flex:2 1 200px}
 .bar .sec{flex:1 1 90px}
 button:disabled{opacity:.45;cursor:default}
+.bar[hidden]{display:none}
+#libBar #libN{flex:1 1 100%;font-size:14px;color:var(--mute)}
+#libBar button{flex:1 1 90px;padding:0 8px;white-space:nowrap}
+.cbx{width:22px;height:22px;border:2px solid var(--mute);border-radius:6px;flex:none;display:inline-grid;place-items:center;cursor:pointer}
+.cbx.on{background:var(--acc);border-color:var(--acc)}
+.cbx.on::after{content:'✓';color:#fff;font-size:14px;font-weight:700;line-height:1}
+.cbx.part{border-color:var(--acc)}.cbx.part::after{content:'–';color:var(--acc);font-weight:700;line-height:1}
+.selmode .item summary::after{display:none}
+.selmode .day{cursor:pointer}
+.day .dl{display:flex;align-items:center;gap:10px}
 #dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
 #dlg.on{display:flex}
 #dlg .panel{max-width:480px;width:100%;text-align:left}
@@ -159,7 +175,8 @@ nav button.on{color:var(--acc)}
       <p class="hint" style="margin-top:0">Spelar in – max 2 minuter</p>
       <div class="row">
         <button class="sec" id="recCancel">Avbryt</button>
-        <button class="stop" id="recStop">Stopp &amp; spara</button>
+        <button class="stop" id="recStop">Spara</button>
+        <button class="pri" id="recPhoto">Spara + foto</button>
       </div>
     </div>
   </section>
@@ -171,6 +188,7 @@ nav button.on{color:var(--acc)}
       <div class="row">
         <button class="sec" id="txtCancel">Avbryt</button>
         <button class="pri" id="txtSave">Spara</button>
+        <button class="pri" id="txtPhoto">Spara + foto</button>
       </div>
     </div>
   </section>
@@ -178,9 +196,15 @@ nav button.on{color:var(--acc)}
   <section id="lib" class="view">
     <div class="top">
       <h1 style="margin:0">Bibliotek</h1>
-      <button class="pri" id="detAll">Bestäm arter</button>
+      <span style="display:flex;gap:8px"><button class="sec" id="libSel">Välj</button><button class="pri" id="detAll">Bestäm arter</button></span>
     </div>
     <div id="list"></div>
+    <div class="bar" id="libBar" hidden>
+      <span id="libN">0 markerade</span>
+      <button class="sec" id="libAll">Markera allt</button>
+      <button class="sec" id="libCancel">Avbryt</button>
+      <button class="stop" id="libDel" disabled>Radera</button>
+    </div>
   </section>
 
   <section id="det" class="view">
@@ -229,6 +253,7 @@ nav button.on{color:var(--acc)}
   <button id="tabLib">Bibliotek</button>
   <button id="tabRep">Rapportera</button>
 </nav>
+<input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
 <div id="dlg" role="dialog" aria-modal="true"><div class="panel" id="dlgIn"></div></div>
 <div id="toast"></div>
 
@@ -270,6 +295,7 @@ function show(v){
   for (const t of ['tabHome', 'tabLib', 'tabRep']) $(t).classList.toggle('on', TAB[v] === t);
   document.querySelector('main').scrollTop = 0;
   if (v !== 'det') document.querySelectorAll('#dBody audio').forEach(a => a.pause());
+  if (v !== 'lib' && libSelMode){ libSelMode = false; libSel.clear(); $('list').classList.remove('selmode'); $('libBar').hidden = true; $('libSel').hidden = false; $('detAll').hidden = false; }
   if (v === 'lib') render();
   if (v === 'rep') renderRep();
   syncGps();
@@ -425,17 +451,91 @@ $('big').onclick = () => {
   } else startRec();
 };
 
+/* ---------- Foto: "Spara + foto" ---------- */
+// Varje "Spara + foto" får ett eget kopplingsobjekt som både sparandet och kameran håller i,
+// så bilden hamnar på rätt punkt oavsett vilken som blir klar först.
+let photoWait = null, recPhotoW = null;
+const MAXPHO = 3;
+const photosOf = p => p ? (p.photos || (p.photo ? [p.photo] : [])) : [];
+const thumbsHtml = (p, urlsArr) => `<div class="thumbs">${photosOf(p).map((b, i) => { const u = URL.createObjectURL(b); urlsArr.push(u); return `<img src="${u}" alt="Foto ${i + 1}" data-pid="${esc(p.id)}" data-i="${i}">`; }).join('')}</div>`;
+function beginPhotoFor(id){   // "+": nästa bild till samma punkt
+  const W = {p: Promise.resolve(id), res(){}};
+  photoWait = W; $('photoIn').value = '';
+  try { $('photoIn').click(); } catch(e){}
+}
+let dlgUrls = [];
+async function photoDlg(id){
+  const p = await getP(id); if (!p) return;
+  dlgUrls.forEach(u => URL.revokeObjectURL(u)); dlgUrls = [];
+  const n = photosOf(p).length;
+  dialog(`<h2>${n} av ${MAXPHO} foton</h2>${thumbsHtml(p, dlgUrls)}
+    <p class="mute" style="font-size:13px;margin:8px 0 0">${n < MAXPHO ? 'Tips: närbild, vanlig bild och en bild som visar omgivningen.' : 'Max antal foton för punkten.'}</p>
+    <div class="row">${n < MAXPHO ? `<button class="sec plus" data-act="morephoto" data-id="${esc(id)}" aria-label="Ta ett foto till">+</button>` : ''}<button class="pri" data-act="close">Klar</button></div>`);
+}
+function bigPhoto(p, i){
+  const b = photosOf(p)[i]; if (!b) return;
+  dlgUrls.forEach(u => URL.revokeObjectURL(u)); dlgUrls = [];
+  const u = URL.createObjectURL(b); dlgUrls.push(u); const d = new Date(p.ts);
+  dialog(`<img class="bigpho" src="${u}" alt="Foto ${i + 1}">
+    <div class="row" style="align-items:center"><a class="dllink" href="${u}" download="punkten-${isoDay(d)}-${hms(d).replace(/:/g, '')}-${i + 1}.jpg">Spara bild</a><button class="pri" data-act="close">Stäng</button></div>`);
+}
+// tryck på en miniatyr = visa stort
+document.addEventListener('click', async e => {
+  const im = e.target.closest('.thumbs img[data-pid]'); if (!im) return;
+  if (im.closest('#dlg')) return;
+  e.preventDefault();
+  const p = await getP(im.dataset.pid); if (p) bigPhoto(p, +im.dataset.i);
+});
+function beginPhoto(){
+  let res; const p = new Promise(r => res = r);
+  const W = {p, res};
+  photoWait = W;
+  $('photoIn').value = '';
+  try { $('photoIn').click(); } catch(e){}   // måste ske direkt i trycket, annars blockeras kameran
+  return W;
+}
+async function shrink(file){
+  // krymp till max 1600 px och JPEG ≈ 300–500 kB; behåll originalet om något går fel
+  try {
+    let src;
+    try { src = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+    catch(e){ src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+    const w = src.width, h = src.height, k = Math.min(1, 1600 / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return b || file;
+  } catch(e){ return file; }
+}
+$('photoIn').onchange = async () => {
+  const f = $('photoIn').files[0], w = photoWait; photoWait = null;
+  if (!f || !w) return;
+  toast('Sparar foto…');
+  const blob = await shrink(f);
+  const id = await w.p;
+  const p = id && await getP(id);
+  if (!p){ toast('Kunde inte koppla fotot'); return; }
+  const arr = photosOf(p);
+  if (arr.length >= MAXPHO){ toast(`Max ${MAXPHO} foton per punkt`); return; }
+  arr.push(blob); p.photos = arr; delete p.photo; await putP(p);
+  if ($('lib').classList.contains('on')) render();
+  photoDlg(id);
+};
+
 /* Text */
 $('txtCancel').onclick = () => { cancelGps(); show('home'); };
-$('txtSave').onclick = async () => {
+async function saveText(W){
   const text = $('txt').value.trim();
-  if (!text){ toast('Skriv något först'); return; }
-  $('txtSave').disabled = true; $('txtSave').textContent = 'Sparar…';
+  $('txtSave').disabled = $('txtPhoto').disabled = true;
   const p = await finalPos();
-  await putP({id: ts + '-' + Math.random().toString(36).slice(2,6), ts, name: curName, type: 'text', text, ...(p || {})});
-  $('txtSave').disabled = false; $('txtSave').textContent = 'Spara';
+  const id = ts + '-' + Math.random().toString(36).slice(2,6);
+  await putP({id, ts, name: curName, type: 'text', text, ...(p || {})});
+  if (W) W.res(id);
+  $('txtSave').disabled = $('txtPhoto').disabled = false;
   toast(p ? 'Punkt sparad' : 'Sparad utan position'); show('home');
-};
+}
+$('txtSave').onclick = () => { if (!$('txt').value.trim()){ toast('Skriv något först'); return; } saveText(); };
+$('txtPhoto').onclick = () => { if (!$('txt').value.trim()){ toast('Skriv något först'); return; } saveText(beginPhoto()); };
 
 /* Ljud */
 let mr = null, chunks = [], stream = null, tick = null, cancelled = false;
@@ -469,16 +569,20 @@ function stopRec(){
   if (stream) stream.getTracks().forEach(t => t.stop());
 }
 async function saveRec(){
-  if (cancelled){ cancelGps(); show('home'); return; }
+  if (cancelled){ recPhotoW = null; cancelGps(); show('home'); return; }
   const type = mr.mimeType || 'audio/webm';
   const blob = new Blob(chunks, {type});
-  $('recStop').disabled = true; $('recStop').textContent = 'Sparar…';
+  const W = recPhotoW; recPhotoW = null;
+  $('recStop').disabled = $('recPhoto').disabled = true;
   const p = await finalPos();
-  await putP({id: ts + '-' + Math.random().toString(36).slice(2,6), ts, name: curName, type: 'audio', audio: blob, mime: type, dur: $('timer').textContent, ...(p || {})});
-  $('recStop').disabled = false; $('recStop').textContent = 'Stopp & spara';
+  const id = ts + '-' + Math.random().toString(36).slice(2,6);
+  await putP({id, ts, name: curName, type: 'audio', audio: blob, mime: type, dur: $('timer').textContent, ...(p || {})});
+  if (W) W.res(id);
+  $('recStop').disabled = $('recPhoto').disabled = false;
   toast(p ? 'Punkt sparad' : 'Sparad utan position'); show('home');
 }
 $('recStop').onclick = stopRec;
+$('recPhoto').onclick = () => { recPhotoW = beginPhoto(); stopRec(); };
 $('recCancel').onclick = () => { cancelled = true; stopRec(); };
 
 /* ---------- Bibliotek ---------- */
@@ -508,11 +612,14 @@ async function render(){
   for (const list of groups.values()){
     const d0 = new Date(list[0].ts);
     const rel = same(d0, now) ? 'idag · ' : same(d0, yest) ? 'igår · ' : '';
-    html += `<section class="group"><h2 class="day"><b>${esc(isoDay(d0))}</b><span>${esc(rel + wdF.format(d0))} · ${list.length} ${list.length === 1 ? 'punkt' : 'punkter'}</span></h2>`;
+    html += `<section class="group"><h2 class="day" data-lday="${esc(isoDay(d0))}"><span class="dl">${libSelMode ? '<span class="cbx"></span>' : ''}<b>${esc(isoDay(d0))}</b></span><span>${esc(rel + wdF.format(d0))} · ${list.length} ${list.length === 1 ? 'punkt' : 'punkter'}</span></h2>`;
     html += list.map(itemHtml).join('');
     html += '</section>';
   }
   $('list').innerHTML = html;
+  libItems = new Map(items.map(p => [p.id, p]));
+  for (const id of [...libSel]) if (!libItems.has(id)) libSel.delete(id);
+  libUpd();
   const miss = items.filter(p => !p.art).length;
   $('detAll').textContent = miss ? `Bestäm arter (${miss})` : 'Alla har art';
   $('detAll').disabled = !miss;
@@ -523,23 +630,75 @@ function itemHtml(p){
     const coord = has
       ? `SWEREF 99 TM: ${swTxt(p)} · ±${esc(p.acc)} m${p.nfix > 1 ? ` (medel av ${esc(p.nfix)})` : ''} · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Visa på karta</a>`
       : 'Ingen position';
-    const body = p.type === 'audio' ? `<div class="aud" data-id="${esc(p.id)}"></div>` : `<div class="txt">${esc(p.text || '')}</div>`;
-    return `<details class="item"><summary>
-        <span class="time">${esc(hms(d))}</span>
+    const body = (p.type === 'audio' ? `<div class="aud" data-id="${esc(p.id)}"></div>` : `<div class="txt">${esc(p.text || '')}</div>`)
+      + (photosOf(p).length ? `<div class="pho" data-id="${esc(p.id)}"></div>` : '');
+    return `<details class="item" data-id="${esc(p.id)}"><summary>
+        ${libSelMode ? `<span class="cbx${libSel.has(p.id) ? ' on' : ''}"></span>` : ''}<span class="time">${esc(hms(d))}</span>
         <span class="sm">${p.art ? `<b>${esc(p.art)}</b>` : '<i class="no">ingen art</i>'}${p.name ? ` <span class="mute">· ${esc(p.name)}</span>` : ''}</span>
-        <span class="ic">${p.type === 'audio' ? '🎙' : '✏️'}${p.sent ? ' <span class="badge" title="Skickad">✓</span>' : ''}</span></summary>
+        <span class="ic">${p.type === 'audio' ? '🎙' : '✏️'}${photosOf(p).length ? '📷' + (photosOf(p).length > 1 ? photosOf(p).length : '') : ''}${p.sent ? ' <span class="badge" title="Skickad">✓</span>' : ''}</span></summary>
       <div class="ib"><div class="coord">${coord}</div>${body}
       ${p.sent ? `<p class="mute" style="margin:4px 0">Skickad till Artportalen ${esc(isoDay(new Date(p.sent)))}</p>` : ''}
       <div class="row" style="margin-top:8px"><button class="sec artbtn" data-id="${esc(p.id)}">${p.art ? 'Ändra art' : 'Bestäm art'}</button>
       <button class="del" data-id="${esc(p.id)}">Radera</button></div></div></details>`;
 }
+/* ---------- Markera och radera flera ---------- */
+let libSelMode = false, libSel = new Set(), libItems = new Map();
+function setSelMode(on){
+  libSelMode = on; libSel.clear();
+  $('list').classList.toggle('selmode', on);
+  $('libBar').hidden = !on; $('libSel').hidden = on; $('detAll').hidden = on;
+  render();
+}
+function libUpd(){
+  if (!libSelMode) return;
+  document.querySelectorAll('#list details.item').forEach(d => d.querySelector('.cbx')?.classList.toggle('on', libSel.has(d.dataset.id)));
+  document.querySelectorAll('#list .group').forEach(g => {
+    const ids = [...g.querySelectorAll('details.item')].map(d => d.dataset.id), n = ids.filter(i => libSel.has(i)).length;
+    const c = g.querySelector('.day .cbx'); if (!c) return;
+    c.classList.toggle('on', n > 0 && n === ids.length); c.classList.toggle('part', n > 0 && n < ids.length);
+  });
+  const n = libSel.size;
+  $('libN').textContent = n ? `${n} ${n === 1 ? 'punkt' : 'punkter'} markerade` : 'Tryck på punkter eller ett datum för att markera';
+  $('libDel').textContent = n ? `Radera (${n})` : 'Radera'; $('libDel').disabled = !n;
+  $('libAll').textContent = n && n === libItems.size ? 'Avmarkera allt' : 'Markera allt';
+}
+// I valläge: tryck på en rad markerar den (i stället för att fälla ut), tryck på datumet markerar hela dagen
+$('list').addEventListener('click', e => {
+  if (!libSelMode) return;
+  const day = e.target.closest('.day');
+  if (day){
+    const ids = [...day.closest('.group').querySelectorAll('details.item')].map(d => d.dataset.id);
+    const all = ids.every(i => libSel.has(i));
+    ids.forEach(i => all ? libSel.delete(i) : libSel.add(i)); libUpd(); return;
+  }
+  const sum = e.target.closest('summary'); if (!sum) return;
+  e.preventDefault();
+  const id = sum.parentElement.dataset.id;
+  libSel.has(id) ? libSel.delete(id) : libSel.add(id); libUpd();
+}, true);
+$('libSel').onclick = () => setSelMode(true);
+$('libCancel').onclick = () => setSelMode(false);
+$('libAll').onclick = () => { if (libSel.size === libItems.size) libSel.clear(); else libItems.forEach((p, id) => libSel.add(id)); libUpd(); };
+$('libDel').onclick = () => {
+  const ids = [...libSel], unsent = ids.filter(id => { const p = libItems.get(id); return p && !p.sent; }).length;
+  const audio = ids.filter(id => libItems.get(id)?.type === 'audio').length, photos = ids.reduce((n, id) => n + photosOf(libItems.get(id)).length, 0);
+  dialog(`<h2>Radera ${ids.length} ${ids.length === 1 ? 'punkt' : 'punkter'}?</h2>
+    <p>Punkterna raderas från telefonen${audio || photos ? ', inklusive ' + [audio ? `${audio} ${audio === 1 ? 'ljudinspelning' : 'ljudinspelningar'}` : '', photos ? `${photos} ${photos === 1 ? 'foto' : 'foton'}` : ''].filter(Boolean).join(' och ') : ''}. Det går inte att ångra.</p>
+    ${unsent ? `<p style="color:var(--rec);font-weight:600">${unsent} av dem är inte rapporterade till Artportalen.</p>` : ''}
+    <div class="row"><button class="sec" data-act="close">Avbryt</button><button class="stop" data-act="libdel">Radera</button></div>`);
+};
+
 // Ljudspelaren skapas först när raden fälls ut
 $('list').addEventListener('toggle', async e => {
   const det = e.target; if (!det.open) { det.querySelectorAll('audio').forEach(a => a.pause()); return; }
-  const box = det.querySelector('.aud'); if (!box || box.firstChild) return;
-  const p = await getP(box.dataset.id); if (!p || !p.audio){ box.textContent = 'Ljudet saknas'; return; }
-  const u = URL.createObjectURL(p.audio); urls.push(u);
-  box.innerHTML = `<audio controls preload="metadata" src="${u}"></audio>`;
+  const box = det.querySelector('.aud'), pho = det.querySelector('.pho');
+  if ((!box || box.firstChild) && (!pho || pho.firstChild)) return;
+  const p = await getP(det.dataset.id); if (!p) return;
+  if (box && !box.firstChild){
+    if (!p.audio) box.textContent = 'Ljudet saknas';
+    else { const u = URL.createObjectURL(p.audio); urls.push(u); box.innerHTML = `<audio controls preload="metadata" src="${u}"></audio>`; }
+  }
+  if (pho && !pho.firstChild && photosOf(p).length) pho.innerHTML = thumbsHtml(p, urls);
 }, true);
 $('detAll').onclick = async () => {
   const items = (await allP()).filter(p => !p.art).sort((a, b) => a.ts - b.ts);
@@ -577,6 +736,7 @@ async function loadDet(){
     $('dBody').innerHTML = '';
     const t = document.createElement('div'); t.className = 'dtxt'; t.textContent = p.text || ''; $('dBody').appendChild(t);
   }
+  if (photosOf(p).length){ const pd = document.createElement('div'); pd.innerHTML = thumbsHtml(p, urls); $('dBody').appendChild(pd); }
   $('artIn').value = p.art || (p.type === 'text' ? (p.text || '').split('\n')[0].trim().slice(0, 100) : '');
   renderSug();
   $('dSave').textContent = di < dq.length - 1 ? 'Spara & nästa' : 'Spara';
@@ -675,7 +835,15 @@ $('showSent').onchange = renderRep;
 function dialog(html){ $('dlgIn').innerHTML = html; $('dlg').classList.add('on'); }
 function closeDlg(){ $('dlg').classList.remove('on'); }
 $('dlg').onclick = async e => {
+  const more = e.target.closest('[data-act=morephoto]');   // först: kameran måste öppnas direkt i trycket
+  if (more){ beginPhotoFor(more.dataset.id); closeDlg(); return; }
   if (e.target.id === 'dlg' || e.target.closest('[data-act=close]')) return closeDlg();
+  if (e.target.closest('[data-act=libdel]')){
+    const ids = [...libSel];
+    for (const id of ids) await delP(id);
+    closeDlg(); toast(`${ids.length} ${ids.length === 1 ? 'punkt raderad' : 'punkter raderade'}`);
+    setSelMode(false); return;
+  }
   if (e.target.closest('[data-act=mark]')){
     const now = Date.now(), ids = [...sel];
     for (const id of ids){ const p = repItems.get(id); if (p){ p.sent = now; await putP(p); } }

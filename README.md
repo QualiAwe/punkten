@@ -3,7 +3,7 @@
 En enkel webbapp för fältinventering. Tryck på **Punkt** och prata in ett kort memo eller skriv en notis. Position (SWEREF 99 TM), datum och tid sparas automatiskt. Bestäm arterna i efterhand och rapportera dem till Artportalen.
 
 ## Funktioner
-- Ljud- eller textpunkt med GPS-position i SWEREF 99 TM (den noggrannaste positionen under inspelningen sparas)
+- Ljud- eller textpunkt med GPS-position i SWEREF 99 TM, med upp till 3 foton ("Spara + foto", sedan "+")
 - Fyndplats som följer med alla nya punkter tills den ändras
 - Bibliotek grupperat per datum
 - Bestäm arter: gå igenom punkterna en i taget, lyssna på memot och skriv arten, med förslag från en artlista som lär sig av det du skriver
