@@ -16,41 +16,42 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5f7f4,#0f1511);--card:light-dark(#fff,#18211b);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5b6b61,#9aab9f);--acc:#16a34a;--acc2:#14532d;--rec:#dc2626;--line:light-dark(#dfe6e0,#26332a)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 main{flex:1;overflow-y:auto}
-.view{display:none;padding:20px 18px 40px;max-width:640px;margin:0 auto}
+.view{display:none;padding:16px 16px 40px;max-width:640px;margin:0 auto}
 .view.on{display:block}
-h1{font-size:22px;margin:0 0 16px}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px}
+h1{font-size:19px;margin:0 0 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* Startsida */
 #home{text-align:center;padding-top:8vh}
-#big{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#22c55e,var(--acc2));color:#fff;font-size:clamp(26px,7vw,36px);font-weight:700;box-shadow:0 14px 40px #14532d55,inset 0 -8px 0 #0003;transition:transform .12s}
+#big{width:min(62vw,250px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#22c55e,var(--acc2));color:#fff;font-size:clamp(22px,6vw,30px);font-weight:700;box-shadow:0 14px 40px #14532d55,inset 0 -8px 0 #0003;transition:transform .12s}
 #big:active{transform:scale(.96)}
 .namebox{width:min(86vw,340px);margin:28px auto 0;text-align:left}
-.namebox label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px 4px}
+.namebox label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px 4px}
 .namewrap{position:relative}
-#pname{width:100%;font:inherit;font-size:18px;min-height:52px;padding:0 48px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#pname{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 48px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 #pname:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#pclear{position:absolute;right:4px;top:4px;min-height:44px;width:44px;padding:0;background:none;color:var(--mute);font-size:22px}
+#pclear{position:absolute;right:2px;top:1px;min-height:44px;width:44px;padding:0;background:none;color:var(--mute);font-size:22px}
 #pclear[hidden]{display:none}
 .pn{font-weight:600}.pn.none{font-weight:400;color:var(--mute);font-style:italic}
 .mode{display:inline-flex;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;gap:4px}
-.mode label{display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-size:18px;cursor:pointer}
+.mode label{display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:12px;font-size:15px;cursor:pointer}
 .mode input{width:20px;height:20px;accent-color:var(--acc)}
 .mode label:has(input:checked){background:light-dark(#dcfce7,#14532d)}
-.hint{color:var(--mute);font-size:14px;margin-top:18px}
+.hint{color:var(--mute);font-size:13px;margin-top:16px}
+#gpsHome{cursor:pointer}
 /* Inspelning / text */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
-.gps{font-size:14px;color:var(--mute);margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.gps{font-size:13px;color:var(--mute);margin:0 0 14px}
 .gps.ok{color:var(--ink)}
 .acc{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .acc.g{background:#15803d}.acc.y{background:#a16207}.acc.r{background:#dc2626}
 .gpsn{font-size:13px;color:var(--mute)}
-#timer{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0}
+#timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--rec);margin-right:10px;animation:p 1s infinite}
 @keyframes p{50%{opacity:.25}}
-textarea{width:100%;min-height:160px;font:inherit;font-size:17px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea{width:100%;min-height:140px;font:inherit;font-size:16px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .row{display:flex;gap:10px;margin-top:18px}
 .row button{flex:1}
 .pri{background:var(--acc);color:#fff;font-weight:600}
@@ -59,20 +60,29 @@ textarea{width:100%;min-height:160px;font:inherit;font-size:17px;padding:14px;bo
 /* Bibliotek */
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .top button{min-height:40px;font-size:14px}
-.group{background:light-dark(#e9efe9,#141c16);border-radius:20px;padding:12px;margin-top:20px}
+.group{background:light-dark(#e9efe9,#141c16);border-radius:16px;padding:10px;margin-top:14px}
 .day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;position:sticky;top:0;z-index:1;background:inherit;padding:6px 6px 10px;margin:0;border-bottom:2px solid var(--acc);margin-bottom:12px}
-.day b{font-size:18px}.day b::first-letter{text-transform:uppercase}
-.day span{font-size:14px;color:var(--mute);white-space:nowrap}
-.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.day b{font-size:15px}.day b::first-letter{text-transform:uppercase}
+.day span{font-size:12px;color:var(--mute);white-space:nowrap}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.item summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;cursor:pointer;list-style:none}
+.item summary::-webkit-details-marker{display:none}
+.item summary::after{content:'▸';color:var(--mute);font-size:12px;transition:transform .15s}
+.item[open] summary::after{transform:rotate(90deg)}
+.item .sm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .ic{font-size:14px;white-space:nowrap}
+.item .ib{padding:0 12px 12px;border-top:1px solid var(--line)}
+.item .row button{flex:0 1 auto}
+.mute,.no{color:var(--mute)}.no{font-style:italic}
 .item:last-child{margin-bottom:0}
 .ih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.time{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.time{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .kind{font-size:13px;color:var(--mute)}
-.coord{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0 8px;overflow-wrap:anywhere}
+.coord{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0 8px;overflow-wrap:anywhere}
 .coord a{color:var(--acc);font-weight:600;white-space:nowrap}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
 audio{width:100%;margin:6px 0}
-.del{background:none;color:var(--mute);min-height:36px;padding:0 6px;font-size:14px}
+.del{background:none;color:var(--mute);min-height:40px;padding:0 8px;font-size:13px}
 .del.sure{color:var(--rec);font-weight:700}
 .empty{color:var(--mute);text-align:center;margin-top:40px}
 .artl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:light-dark(#f0fdf4,#132a1b)}
@@ -82,23 +92,23 @@ audio{width:100%;margin:6px 0}
 .artl button{min-height:40px;font-size:14px;padding:0 14px}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#dbeafe,#1e3a5f);color:light-dark(#1e40af,#bfdbfe);white-space:nowrap}
 /* Bestäm arter */
-.dmeta{font-size:14px;color:var(--mute);margin:0 0 6px}
-.dtime{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.dmeta{font-size:13px;color:var(--mute);margin:0 0 6px}
+.dtime{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .dtxt{background:var(--bg);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
-#artIn{width:100%;font:inherit;font-size:20px;min-height:56px;padding:0 16px;border-radius:14px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);margin-top:14px}
+#artIn{width:100%;font:inherit;font-size:17px;min-height:50px;padding:0 16px;border-radius:14px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);margin-top:14px}
 #artIn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center;min-height:44px}
-#sug button{min-height:44px;font-size:16px;background:light-dark(#dcfce7,#14532d);color:var(--ink);border-radius:99px}
+#sug button{min-height:40px;font-size:15px;padding:0 14px;background:light-dark(#dcfce7,#14532d);color:var(--ink);border-radius:99px}
 #sug .none{color:var(--mute);font-size:14px;align-self:center}
 .cnt{font-size:14px;color:var(--mute);margin:0 0 12px;text-align:center}
 /* Rapportera */
-.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.help{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
 .help summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .help ol{margin:8px 0 4px;padding-left:22px}
-.opt{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);min-height:40px}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:40px}
 .opt input,.rrow input,.day input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .day label{display:flex;align-items:center;gap:10px;cursor:pointer}
-.rrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.rrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer}
 .rrow.off{opacity:.6;cursor:default}
 .rrow .rt{font-weight:700;font-variant-numeric:tabular-nums}
 .rrow .ra{font-weight:600}
@@ -112,12 +122,12 @@ button:disabled{opacity:.45;cursor:default}
 #dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
 #dlg.on{display:flex}
 #dlg .panel{max-width:480px;width:100%;text-align:left}
-#dlg h2{margin:0 0 10px;font-size:20px}
+#dlg h2{margin:0 0 10px;font-size:18px}
 #dlg ol{padding-left:22px;margin:8px 0}
 #dlg textarea{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
 /* Flikar */
 nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border-radius:0;background:none;color:var(--mute);min-height:60px;font-weight:600}
+nav button{flex:1;border-radius:0;background:none;color:var(--mute);min-height:52px;font-weight:600;font-size:14px}
 nav button.on{color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
@@ -322,13 +332,13 @@ const swTxt = p => { const s = swOf(p); return `N ${Math.round(s.N)} · E ${Math
    1. Förvärmd: GPS följs redan när startsidan är öppen, så mottagaren är redo när du trycker.
    2. Bara mätningar från när du trycker (±2 s) räknas – ingen gammal position från där du gick.
    3. Medelvärde: alla bra mätningar under inspelningen vägs ihop (vikt 1/noggrannhet²). */
-let watchId = null, lastFix = null, fixes = [], collecting = false, denied = false, ts = 0;
+let watchId = null, lastFix = null, recent = [], fixes = [], collecting = false, denied = false, ts = 0;
 let liveEl = null, firstRes = null, posP = null;
 const accCls = a => a <= 5 ? 'g' : a <= 15 ? 'y' : 'r';
 const accPill = a => `<span class="acc ${accCls(a)}">±${Math.round(a)} m</span>`;
 function gpsOn(){
   if (watchId !== null || !navigator.geolocation || denied) return;
-  watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, {enableHighAccuracy: true, maximumAge: 0, timeout: 30000});
+  watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, {enableHighAccuracy: true, maximumAge: 0});
 }
 function gpsOff(){ if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }
 function syncGps(){
@@ -339,6 +349,7 @@ document.addEventListener('visibilitychange', syncGps);
 function onFix(p){
   const f = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp || Date.now()};
   lastFix = f;
+  recent.push(f); recent = recent.filter(x => Date.now() - x.t < 60000);
   if (collecting && f.t >= ts - 2000){ fixes.push(f); if (firstRes){ firstRes(); firstRes = null; } updLive(); }
   updHomeGps();
 }
@@ -367,23 +378,33 @@ function updHomeGps(){
   const el = $('gpsHome'); if (!el) return;
   if (denied) el.textContent = 'Platsåtkomst nekad – tillåt plats för att spara position';
   else if (!navigator.geolocation) el.textContent = 'GPS stöds inte i den här webbläsaren';
-  else if (!lastFix || Date.now() - lastFix.t > 15000) el.textContent = 'GPS: söker…';
-  else el.innerHTML = `GPS redo ${accPill(lastFix.acc)}`;
+  else {
+    const r10 = recent.filter(x => Date.now() - x.t < 10000);
+    if (!r10.length) el.textContent = 'GPS: söker…';
+    else el.innerHTML = `GPS redo ${accPill(Math.min(...r10.map(x => x.acc)))}` + (gpsInfo ? `<br><span class="gpsn">Senaste ±${Math.round(lastFix.acc)} m för ${Math.round((Date.now() - lastFix.t) / 1000)} s sedan · ${recent.length} mätningar senaste minuten</span>` : '');
+  }
 }
+let gpsInfo = false;
 function startGps(el){
   liveEl = el; collecting = true; fixes = [];
   if (lastFix && lastFix.t >= ts - 2000) fixes.push(lastFix);
   posP = new Promise(r => { firstRes = r; if (fixes.length || denied || !navigator.geolocation){ r(); firstRes = null; } });
-  // Starta om bevakningen och be om en färsk mätning direkt – står telefonen still
-  // skickar vissa telefoner (t.ex. iPhone) annars inga nya mätningar.
-  gpsOff(); gpsOn();
-  if (navigator.geolocation && !denied) navigator.geolocation.getCurrentPosition(onFix, () => {}, {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
+  // Bevakningen startas INTE om (en omstart ger ofta först en grov mast/wifi-position, ±100 m).
+  // Kommer ingen ny mätning inom 4 s (telefonen står still) be om en färsk.
+  gpsOn();
+  setTimeout(() => {
+    if (collecting && !fixes.length && navigator.geolocation && !denied)
+      navigator.geolocation.getCurrentPosition(onFix, () => {}, {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
+  }, 4000);
   updLive();
 }
 function cancelGps(){ collecting = false; fixes = []; liveEl = null; syncGps(); }
 async function finalPos(){
   // vänta max 8 s extra om ingen mätning hunnit komma
-  if (!fixes.length) await Promise.race([posP, new Promise(r => setTimeout(r, 8000))]);
+  if (!fixes.length && navigator.geolocation && !denied){
+    const fresh = new Promise(r => navigator.geolocation.getCurrentPosition(f => { onFix(f); r(); }, r, {enableHighAccuracy: true, maximumAge: 0, timeout: 8000}));
+    await Promise.race([posP, fresh, new Promise(r => setTimeout(r, 8000))]);
+  }
   // Reserv: kom ingen ny mätning men telefonen hade en alldeles nyss (står still), använd den
   if (!fixes.length && lastFix && Date.now() - lastFix.t < 15000) fixes.push(lastFix);
   const p = combine();
@@ -495,21 +516,28 @@ async function render(){
 }
 function itemHtml(p){
     const d = new Date(p.ts);
-    let html = '';
     const has = typeof p.lat === 'number';
     const coord = has
       ? `SWEREF 99 TM: ${swTxt(p)} · ±${esc(p.acc)} m${p.nfix > 1 ? ` (medel av ${esc(p.nfix)})` : ''} · <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Visa på karta</a>`
       : 'Ingen position';
-    let body = '';
-    if (p.type === 'audio' && p.audio){ const u = URL.createObjectURL(p.audio); urls.push(u); body = `<audio controls preload="metadata" src="${u}"></audio>`; }
-    else body = `<div class="txt">${esc(p.text || '')}</div>`;
-    html += `<div class="item"><div class="ih"><span><span class="time">${esc(hms(d))}</span> ${p.name ? `<span class="pn">”${esc(p.name)}”</span>` : '<span class="pn none">(ingen text)</span>'}</span><span class="kind">${p.type === 'audio' ? '🎙 Ljud ' + esc(p.dur || '') : '✏️ Text'}</span></div>
-      <div class="coord">${coord}</div>${body}
-      <div class="artl${p.art ? '' : ' miss'}"><span>${p.art ? `🌿 <b>${esc(p.art)}</b>` : '<span class="no">Ingen art angiven</span>'}${p.sent ? ` <span class="badge">Skickad ${esc(isoDay(new Date(p.sent)))}</span>` : ''}</span>
-        <button class="sec artbtn" data-id="${esc(p.id)}">${p.art ? 'Ändra art' : 'Bestäm art'}</button></div>
-      <div style="text-align:right"><button class="del" data-id="${esc(p.id)}">Radera</button></div></div>`;
-    return html;
+    const body = p.type === 'audio' ? `<div class="aud" data-id="${esc(p.id)}"></div>` : `<div class="txt">${esc(p.text || '')}</div>`;
+    return `<details class="item"><summary>
+        <span class="time">${esc(hms(d))}</span>
+        <span class="sm">${p.art ? `<b>${esc(p.art)}</b>` : '<i class="no">ingen art</i>'}${p.name ? ` <span class="mute">· ${esc(p.name)}</span>` : ''}</span>
+        <span class="ic">${p.type === 'audio' ? '🎙' : '✏️'}${p.sent ? ' <span class="badge" title="Skickad">✓</span>' : ''}</span></summary>
+      <div class="ib"><div class="coord">${coord}</div>${body}
+      ${p.sent ? `<p class="mute" style="margin:4px 0">Skickad till Artportalen ${esc(isoDay(new Date(p.sent)))}</p>` : ''}
+      <div class="row" style="margin-top:8px"><button class="sec artbtn" data-id="${esc(p.id)}">${p.art ? 'Ändra art' : 'Bestäm art'}</button>
+      <button class="del" data-id="${esc(p.id)}">Radera</button></div></div></details>`;
 }
+// Ljudspelaren skapas först när raden fälls ut
+$('list').addEventListener('toggle', async e => {
+  const det = e.target; if (!det.open) { det.querySelectorAll('audio').forEach(a => a.pause()); return; }
+  const box = det.querySelector('.aud'); if (!box || box.firstChild) return;
+  const p = await getP(box.dataset.id); if (!p || !p.audio){ box.textContent = 'Ljudet saknas'; return; }
+  const u = URL.createObjectURL(p.audio); urls.push(u);
+  box.innerHTML = `<audio controls preload="metadata" src="${u}"></audio>`;
+}, true);
 $('detAll').onclick = async () => {
   const items = (await allP()).filter(p => !p.art).sort((a, b) => a.ts - b.ts);
   openDet(items.map(p => p.id));
@@ -585,7 +613,7 @@ function tsv(ids){
   const rows = ids.map(id => repItems.get(id)).filter(Boolean).sort((a, b) => a.ts - b.ts).map(p => {
     const d = new Date(p.ts), s = swOf(p), day = isoDay(d), t = hm(d);
     const comment = p.type === 'text' && p.text && clean(p.text).toLowerCase() !== p.art.toLowerCase() ? clean(p.text) : '';
-    return [clean(p.art), '', clean(p.name) || `Punkt ${day} ${t}`, Math.round(s.E), Math.round(s.N), nogg(p.acc), day, t, day, t, comment].join('\t');
+    return [clean(p.art), '', clean(p.name) ? `${clean(p.name)} - ${clean(p.art)}` : `${clean(p.art)} ${day} ${t}`, Math.round(s.E), Math.round(s.N), nogg(p.acc), day, t, day, t, comment].join('\t');
   });
   return [COLS.join('\t'), ...rows].join('\r\n');
 }
@@ -705,7 +733,8 @@ $('tabHome').onclick = () => { if (mr && mr.state === 'recording') return; show(
 $('tabLib').onclick = () => { if (mr && mr.state === 'recording') return; show('lib'); };
 $('tabRep').onclick = () => { if (mr && mr.state === 'recording') return; show('rep'); };
 allP().then(i => $('tabLib').textContent = `Bibliotek (${i.length})`).catch(() => {});
-syncGps(); updHomeGps(); setInterval(updHomeGps, 5000);
+syncGps(); updHomeGps(); setInterval(updHomeGps, 2000);
+$('gpsHome').onclick = () => { gpsInfo = !gpsInfo; updHomeGps(); };
 
 /* Offline: service worker cachar appen så den startar utan täckning */
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

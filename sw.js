@@ -1,6 +1,6 @@
 // Punkten – service worker: gör att appen startar utan täckning.
 // Höj VERSION när appen uppdateras så att mobilerna hämtar nya filer.
-const VERSION = 'punkten-v2';
+const VERSION = 'punkten-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
