@@ -9,9 +9,9 @@
 <title>Punkten</title>
 <meta name="apple-mobile-web-app-title" content="Punkten">
 <meta name="application-name" content="Punkten">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="punkten.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-v2-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <style>
 /* Typsnitt: rubriker Roboto Bold, mindre rubriker Arial Bold, text Arial.
    Inbäddade så att de fungerar offline. Android saknar Arial – där används "Punkten Sans"
@@ -379,7 +379,7 @@ const swTxt = p => { const s = swOf(p); return `N ${Math.round(s.N)} · E ${Math
    * Bara mätningar från när du trycker (±2 s) räknas, och de bästa vägs ihop (vikt 1/noggrannhet²). */
 let gpsRun = false, gpsBusy = false, gpsGen = 0, lastFix = null, recent = [], fixes = [], collecting = false, denied = false, ts = 0;
 let liveEl = null, firstRes = null, posP = null;
-const accCls = a => a <= 5 ? 'g' : a <= 15 ? 'y' : 'r';
+const accCls = a => (a = Math.round(a)) <= 5 ? 'g' : a <= 15 ? 'y' : 'r';   // färgen följer det avrundade värdet som visas
 const accPill = a => `<span class="acc ${accCls(a)}">±${Math.round(a)} m</span>`;
 function gpsTick(gen){
   if (!gpsRun || denied || gen !== gpsGen || gpsBusy || !navigator.geolocation) return;
