@@ -4,7 +4,7 @@ En enkel webbapp för fältinventering. Tryck på **Punkt** och prata in ett kor
 
 ## Funktioner
 - Ljud- eller textpunkt med GPS-position i SWEREF 99 TM (den noggrannaste positionen under inspelningen sparas)
-- Platsnamn som följer med alla nya punkter tills det ändras
+- Fyndplats som följer med alla nya punkter tills den ändras
 - Bibliotek grupperat per datum
 - Bestäm arter: gå igenom punkterna en i taget, lyssna på memot och skriv arten, med förslag från en artlista som lär sig av det du skriver
 - Rapportera: markera fynd per datum eller ett och ett, kopiera dem och öppna Artportalens import (`artportalen.se/ImportSighting`). Fynden hamnar i Granska fynd.
