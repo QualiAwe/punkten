@@ -375,6 +375,7 @@ $('pclear').onclick = () => { if (autoOn) setAuto(false); pn.value = ''; saveNam
 /* ---------- Automatiskt namn på fyndplats ----------
    Närmaste ortnamn ur Lantmäteriets ortnamnsregister (rutor om 100 x 100 km i mappen ortnamn/), t.ex. "Penningknölen".
    Socken, kommun och landskap behövs inte i namnet – Artportalen räknar fram dem ur koordinaterna.
+   Namn på andra sidan en sjö, älv eller havsvik väljs bara om det inte finns något namn på min sida (se Vatten nedan).
    Med finns även anläggningar (parker, torg, hamnar, dammar, rösen …) men inte leder, stigar och vägar.
    Bäckar, åar och vikar väljs bara inom 100 m (namnen står utspridda längs vattnet), övriga namn inom 1 000 m.
    Byte sker först när ett nytt namn är minst 150 m närmare och har varit det i 30 s, så att namnet inte hoppar. */
@@ -403,17 +404,73 @@ async function nearNames(E, N, maxR){
     for (let gx = ((lx / 1000) | 0) - r; gx <= ((lx / 1000) | 0) + r; gx++) for (let gy = ((ly / 1000) | 0) - r; gy <= ((ly / 1000) | 0) + r; gy++){
       for (const i of d.g.get(gx + ':' + gy) || []){
         const e = d.n[i], dist = Math.hypot(e[0] - lx, e[1] - ly);
-        if (dist <= maxR) out.push({name: e[3], type: e[2], socken: d.s[e[4]], dist, id: k + ':' + i});
+        if (dist <= maxR) out.push({name: e[3], type: e[2], socken: d.s[e[4]], dist, id: k + ':' + i, x: tx * ON_T + e[0], y: ty * ON_T + e[1]});
       }
     }
   }
   return out.sort((a, b) => a.dist - b.dist);
 }
 const placeLabel = c => c.name;
+/* ---------- Vatten: namn på andra sidan en sjö, älv eller havsvik väljs bara om inget finns på min sida ----------
+   Vattenytor ur Lantmäteriets Topografi 50 (CC0) i filer om 100 x 100 km (mappen vatten/), uppdelade i rutor om 10 km.
+   En ruta ritas vid behov som en bild med 10 m pixlar. Linjen mellan mig och namnet följs i steg om 5 m:
+   går den över mer än 20 m vatten ligger namnet på andra sidan. Står namnet självt i vattnet (sjönamn) räknas inte
+   den sista biten, och ett par meter vatten vid min egen position (GPS-fel vid stranden) räknas inte heller som en korsning. */
+const VA_T = 10000, VA_PX = 10, VA_N = VA_T / VA_PX, VA_STEP = 5, VA_CROSS = 20;
+const vaFiles = new Map(), vaRast = new Map();
+let vaIndex = null;
+function vaIdx(){
+  if (!vaIndex) vaIndex = fetch('vatten/index.json').then(r => r.ok ? r.json() : null).then(d => d ? new Set(d.filer) : null)
+    .catch(() => null).then(x => { if (!x) setTimeout(() => { vaIndex = null; }, 30000); return x; });
+  return vaIndex;
+}
+function vaFile(k){
+  if (!vaFiles.has(k)) vaFiles.set(k, vaIdx().then(ix => !ix ? null : ix.has(k) ? fetch(`vatten/${k}.json`).then(r => r.ok ? r.json() : null) : {})
+    .catch(() => null).then(d => { if (!d) vaFiles.delete(k); return d; }));
+  return vaFiles.get(k);
+}
+function vaRaster(tx, ty){
+  const k = tx + '_' + ty;
+  if (vaRast.has(k)){ const v = vaRast.get(k); vaRast.delete(k); vaRast.set(k, v); return v; }
+  const pr = vaFile(Math.floor(tx / 10) + '_' + Math.floor(ty / 10)).then(f => {
+    if (!f){ vaRast.delete(k); return null; }          // okänt (ingen data offline): inget vatten antas
+    const rings = f[k]; if (!rings || !rings.length) return 0;   // 0 = inget vatten i rutan
+    const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(VA_N, VA_N) : Object.assign(document.createElement('canvas'), {width: VA_N, height: VA_N});
+    const g = cv.getContext('2d', {willReadFrequently: true});
+    g.beginPath();
+    for (const r of rings){
+      let x = r[0], y = r[1]; g.moveTo(x / VA_PX, VA_N - y / VA_PX);
+      for (let i = 2; i < r.length; i += 2){ x += r[i]; y += r[i + 1]; g.lineTo(x / VA_PX, VA_N - y / VA_PX); }
+      g.closePath();
+    }
+    g.fillStyle = '#000'; g.fill('evenodd');
+    const d = g.getImageData(0, 0, VA_N, VA_N).data, bm = new Uint8Array(VA_N * VA_N);
+    for (let i = 0; i < bm.length; i++) bm[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+    return bm;
+  });
+  vaRast.set(k, pr); if (vaRast.size > 16) vaRast.delete(vaRast.keys().next().value);
+  return pr;
+}
+async function waterCross(E1, N1, E2, N2){
+  const R = new Map();
+  for (let tx = Math.floor(Math.min(E1, E2) / VA_T); tx <= Math.floor(Math.max(E1, E2) / VA_T); tx++)
+    for (let ty = Math.floor(Math.min(N1, N2) / VA_T); ty <= Math.floor(Math.max(N1, N2) / VA_T); ty++) R.set(tx + '_' + ty, await vaRaster(tx, ty));
+  const at = (E, N) => {
+    const tx = Math.floor(E / VA_T), ty = Math.floor(N / VA_T), bm = R.get(tx + '_' + ty); if (!bm) return 0;
+    const px = Math.floor((E - tx * VA_T) / VA_PX), py = VA_N - 1 - Math.floor((N - ty * VA_T) / VA_PX);
+    return bm[Math.min(VA_N - 1, Math.max(0, py)) * VA_N + Math.min(VA_N - 1, Math.max(0, px))];
+  };
+  const n = Math.max(1, Math.ceil(Math.hypot(E2 - E1, N2 - N1) / VA_STEP)), w = [];
+  for (let i = 0; i <= n; i++) w.push(at(E1 + (E2 - E1) * i / n, N1 + (N2 - N1) * i / n));
+  let end = n; if (w[n]) while (end > 0 && w[end]) end--;   // namnet står i vattnet: sista biten räknas inte
+  let water = 0; for (let i = 0; i <= end; i++) if (w[i]) water++;
+  return water * (Math.hypot(E2 - E1, N2 - N1) / n) > VA_CROSS;
+}
 async function autoPick(E, N){
-  const list = await nearNames(E, N, ON_AREA);
-  const best = list.find(c => ON_LINETYPES.has(c.type) ? c.dist <= ON_LINE : true);
-  if (best) return best;
+  const list = (await nearNames(E, N, ON_AREA)).filter(c => ON_LINETYPES.has(c.type) ? c.dist <= ON_LINE : true);
+  // närmaste namn på min sida av vattnet; finns inget sådant inom 1 km tas närmaste namn ändå
+  for (const c of list.slice(0, 30)) if (!(await waterCross(E, N, c.x, c.y))) return c;
+  if (list.length) return list[0];
   // inget namn inom 1 km: närmaste områdesnamn inom 5 km
   const far = (await nearNames(E, N, 5000)).filter(c => !ON_LINETYPES.has(c.type));
   return far[0] || null;
@@ -453,7 +510,9 @@ async function autoUpdate(force){
   if (best.id === autoCur.id || label === autoCur.label){ autoPend = null; autoCur.dist = best.dist; return; }
   // hur långt bort är nuvarande namn nu?
   const curNow = (await nearNames(sw.E, sw.N, ON_AREA + 500)).find(c => c.id === autoCur.id);
-  const dCur = curNow ? curNow.dist : Infinity;
+  let dCur = curNow ? curNow.dist : Infinity;
+  // nuvarande namn ligger nu på andra sidan vattnet: byt (efter samma väntetid) även om det nya inte är 150 m närmare
+  if (curNow && dCur - best.dist < ON_GAIN && await waterCross(sw.E, sw.N, curNow.x, curNow.y)) dCur = best.dist + ON_GAIN;
   if (dCur - best.dist < ON_GAIN){ autoPend = null; return; }
   if (!autoPend || autoPend.id !== best.id) autoPend = {id: best.id, since: now};
   if (now - autoPend.since >= ON_HOLD || dCur === Infinity) applyAuto(best, label, true);
