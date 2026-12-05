@@ -57,6 +57,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 .namewrap{position:relative}
 #pname{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 48px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 #pname:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#pnameLbl{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px}
+.autotag{font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:1px 8px}
+.autotag[hidden]{display:none}
+#pname.auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px 2px color-mix(in srgb,var(--acc) 55%,transparent)}
+.autohint{font-size:12px;color:var(--mute);margin:6px 4px 0;line-height:1.4}
 #pclear{position:absolute;right:2px;top:1px;min-height:44px;width:44px;padding:0;background:none;color:var(--mute);font-size:22px}
 #pclear[hidden]{display:none}
 .pn{font-weight:700}.pn.none{font-weight:400;color:var(--mute);font-style:italic}
@@ -113,6 +118,7 @@ textarea{width:100%;min-height:140px;font:inherit;font-size:16px;padding:14px;bo
 .kind{font-size:13px;color:var(--mute)}
 .coord{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0 8px;overflow-wrap:anywhere}
 .coord a{color:var(--acct);font-weight:700;white-space:nowrap}
+.sock{font-size:13px;margin:-4px 0 8px}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
 audio{width:100%;margin:6px 0}
 .del{background:none;color:var(--mute);min-height:40px;padding:0 8px;font-size:13px}
@@ -185,11 +191,12 @@ nav button.on{color:var(--acct)}
     <button id="big" aria-label="Ny punkt"></button>
     <div class="lower">
     <div class="namebox">
-      <label for="pname">Fyndplats</label>
+      <label for="pname" id="pnameLbl">Fyndplats <span class="autotag" id="autoTag" hidden>auto</span></label>
       <div class="namewrap">
         <input id="pname" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ange namn">
         <button id="pclear" aria-label="Töm fyndplats" hidden>×</button>
       </div>
+      <p class="autohint" id="autoHint">Tryck på ”Fyndplats” för att fylla i namnet automatiskt</p>
     </div>
     <div class="mode" role="radiogroup" aria-label="Typ av punkt">
       <label><input type="radio" name="mode" value="audio" checked> Ljud</label>
@@ -362,9 +369,111 @@ const pn = $('pname');
 try { pn.value = localStorage.getItem('pname') || ''; } catch(e){}
 const syncClear = () => { $('pclear').hidden = !pn.value; };
 syncClear();
-pn.oninput = () => { try { localStorage.setItem('pname', pn.value); } catch(e){} syncClear(); };
+const saveName = () => { try { localStorage.setItem('pname', pn.value); } catch(e){} syncClear(); };
+pn.oninput = () => { if (autoOn) setAuto(false); saveName(); };   // skriver man själv stängs automatiken av
 pn.onkeydown = e => { if (e.key === 'Enter') pn.blur(); };
-$('pclear').onclick = () => { pn.value = ''; pn.oninput(); pn.focus(); };
+$('pclear').onclick = () => { if (autoOn) setAuto(false); pn.value = ''; saveName(); pn.focus(); };
+
+/* ---------- Automatiskt namn på fyndplats ----------
+   Närmaste ortnamn ur Lantmäteriets ortnamnsregister (rutor om 100 x 100 km i mappen ortnamn/), t.ex. "Penningknölen".
+   Socken, kommun och landskap behövs inte i namnet – Artportalen räknar fram dem ur koordinaterna.
+   Med finns även anläggningar (parker, torg, hamnar, dammar, rösen …) men inte leder, stigar och vägar.
+   Bäckar, åar och vikar väljs bara inom 100 m (namnen står utspridda längs vattnet), övriga namn inom 1 000 m.
+   Byte sker först när ett nytt namn är minst 150 m närmare och har varit det i 30 s, så att namnet inte hoppar. */
+const ON_T = 100000, ON_AREA = 1000, ON_LINE = 100, ON_GAIN = 150, ON_HOLD = 30000, ON_LINETYPES = new Set([9, 10]);
+let autoOn = false, autoCur = null, autoPend = null, autoLast = 0;
+const onTiles = new Map();
+function onTile(tx, ty){
+  const k = tx + '_' + ty;
+  if (!onTiles.has(k)) onTiles.set(k, fetch(`ortnamn/${k}.json`).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return null;
+    // rutnät om 1 km för snabb sökning
+    const g = new Map();
+    d.n.forEach((e, i) => { const gk = ((e[0] / 1000) | 0) + ':' + ((e[1] / 1000) | 0); if (!g.has(gk)) g.set(gk, []); g.get(gk).push(i); });
+    d.g = g; return d;
+  }).catch(() => { onTiles.delete(k); return null; }));
+  return onTiles.get(k);
+}
+async function nearNames(E, N, maxR){
+  // hämtar rutan och grannrutor om punkten ligger nära kanten
+  const keys = new Set();
+  for (const dx of [-maxR, 0, maxR]) for (const dy of [-maxR, 0, maxR]) keys.add(Math.floor((E + dx) / ON_T) + '_' + Math.floor((N + dy) / ON_T));
+  const out = [];
+  for (const k of keys){
+    const [tx, ty] = k.split('_').map(Number), d = await onTile(tx, ty); if (!d) continue;
+    const lx = E - tx * ON_T, ly = N - ty * ON_T, r = Math.ceil(maxR / 1000);
+    for (let gx = ((lx / 1000) | 0) - r; gx <= ((lx / 1000) | 0) + r; gx++) for (let gy = ((ly / 1000) | 0) - r; gy <= ((ly / 1000) | 0) + r; gy++){
+      for (const i of d.g.get(gx + ':' + gy) || []){
+        const e = d.n[i], dist = Math.hypot(e[0] - lx, e[1] - ly);
+        if (dist <= maxR) out.push({name: e[3], type: e[2], socken: d.s[e[4]], dist, id: k + ':' + i});
+      }
+    }
+  }
+  return out.sort((a, b) => a.dist - b.dist);
+}
+const placeLabel = c => c.name;
+async function autoPick(E, N){
+  const list = await nearNames(E, N, ON_AREA);
+  const best = list.find(c => ON_LINETYPES.has(c.type) ? c.dist <= ON_LINE : true);
+  if (best) return best;
+  // inget namn inom 1 km: närmaste områdesnamn inom 5 km
+  const far = (await nearNames(E, N, 5000)).filter(c => !ON_LINETYPES.has(c.type));
+  return far[0] || null;
+}
+/* Socken (eller stad) för en punkt, som grå info i biblioteket: den vanligaste socknen bland de 7 närmaste ortnamnen */
+const sockCache = new Map();
+async function sockenAt(E, N){
+  const k = Math.round(E / 50) + ':' + Math.round(N / 50);
+  if (sockCache.has(k)) return sockCache.get(k);
+  let s = '';
+  try {
+    const near = (await nearNames(E, N, 3000)).slice(0, 7), cnt = new Map();
+    near.forEach((c, i) => cnt.set(c.socken, (cnt.get(c.socken) || 0) + (i === 0 ? 1.5 : 1)));
+    s = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+  } catch(e){}
+  sockCache.set(k, s); return s;
+}
+function fillSocken(root){
+  root.querySelectorAll('.sock[data-e]:not([data-done])').forEach(async el => {
+    el.dataset.done = '1';
+    const s = await sockenAt(+el.dataset.e, +el.dataset.n);
+    if (s){ el.textContent = 'Socken: ' + s; el.hidden = false; }
+  });
+}
+async function autoUpdate(force){
+  if (!autoOn) return;
+  // senaste mätningen (räknat på när svaret kom) – när man går är äldre mätningar från en annan plats
+  const now = Date.now(), r15 = recent.filter(x => now - x.r < 15000);
+  if (!r15.length) return;
+  if (!force && now - autoLast < 2500) return;
+  autoLast = now;
+  const f = r15.reduce((a, b) => a.r >= b.r ? a : b), sw = toSweref(f.lat, f.lon);
+  const best = await autoPick(sw.E, sw.N);
+  if (!autoOn || !best) return;
+  const label = placeLabel(best);
+  if (force || !autoCur){ applyAuto(best, label, !force && !!autoCur); return; }
+  if (best.id === autoCur.id || label === autoCur.label){ autoPend = null; autoCur.dist = best.dist; return; }
+  // hur långt bort är nuvarande namn nu?
+  const curNow = (await nearNames(sw.E, sw.N, ON_AREA + 500)).find(c => c.id === autoCur.id);
+  const dCur = curNow ? curNow.dist : Infinity;
+  if (dCur - best.dist < ON_GAIN){ autoPend = null; return; }
+  if (!autoPend || autoPend.id !== best.id) autoPend = {id: best.id, since: now};
+  if (now - autoPend.since >= ON_HOLD || dCur === Infinity) applyAuto(best, label, true);
+}
+function applyAuto(c, label, announce){
+  autoCur = {id: c.id, label, dist: c.dist}; autoPend = null;
+  $('autoHint').innerHTML = 'Namnet följer var du är · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>';
+  if (pn.value !== label){ pn.value = label; saveName(); if (announce) toast('Ny fyndplats: ' + label); }
+}
+function setAuto(on){
+  autoOn = on; autoCur = null; autoPend = null;
+  try { localStorage.setItem('pauto', on ? '1' : '0'); } catch(e){}
+  pn.classList.toggle('auto', on);
+  $('autoTag').hidden = !on;
+  $('autoHint').innerHTML = on ? 'Namnet följer var du är · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>' : 'Tryck på ”Fyndplats” för att fylla i namnet automatiskt';
+  if (on){ if (!recent.length) $('autoHint').innerHTML = 'Väntar på GPS … · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>'; autoUpdate(true); }
+}
+$('pnameLbl').onclick = e => { e.preventDefault(); setAuto(!autoOn); };
 let curName = '';
 
 /* ---------- SWEREF 99 TM (EPSG:3006), Lantmäteriets Gauss–Krüger-formler ---------- */
@@ -418,6 +527,7 @@ function onFix(p){
   recent.push(f); recent = recent.filter(x => Date.now() - x.t < 60000);
   if (collecting && f.t >= ts - 2000){ fixes.push(f); if (firstRes){ firstRes(); firstRes = null; } updLive(); }
   updHomeGps();
+  if (typeof autoOn !== 'undefined' && autoOn) autoUpdate(!autoCur);
 }
 function onGpsErr(err){
   if (err.code === 1){ denied = true; gpsOff(); if (firstRes){ firstRes(); firstRes = null; } }
@@ -650,6 +760,7 @@ async function render(){
     html += '</section>';
   }
   $('list').innerHTML = html;
+  fillSocken($('list'));
   libItems = new Map(items.map(p => [p.id, p]));
   for (const id of [...libSel]) if (!libItems.has(id)) libSel.delete(id);
   libUpd();
@@ -669,7 +780,7 @@ function itemHtml(p){
         ${libSelMode ? `<span class="cbx${libSel.has(p.id) ? ' on' : ''}"></span>` : ''}<span class="time">${esc(hms(d))}</span>
         <span class="sm">${p.art ? `<b>${esc(p.art)}</b>` : '<i class="no">ingen art</i>'}${p.name ? ` <span class="mute">· ${esc(p.name)}</span>` : ''}</span>
         <span class="ic">${p.type === 'audio' ? '🎙' : '✏️'}${photosOf(p).length ? '📷' + (photosOf(p).length > 1 ? photosOf(p).length : '') : ''}${p.sent ? ' <span class="badge" title="Skickad">✓</span>' : ''}</span></summary>
-      <div class="ib"><div class="coord">${coord}</div>${body}
+      <div class="ib"><div class="coord">${coord}</div>${has ? (s => `<div class="sock mute" data-e="${Math.round(s.E)}" data-n="${Math.round(s.N)}" hidden></div>`)(swOf(p)) : ''}${body}
       ${p.sent ? `<p class="mute" style="margin:4px 0">Skickad till Artportalen ${esc(isoDay(new Date(p.sent)))}</p>` : ''}
       <div class="row" style="margin-top:8px"><button class="sec artbtn" data-id="${esc(p.id)}">${p.art ? 'Ändra art' : 'Bestäm art'}</button>
       <button class="del" data-id="${esc(p.id)}">Radera</button></div></div></details>`;
@@ -938,6 +1049,8 @@ $('tabLib').onclick = () => { if (mr && mr.state === 'recording') return; show('
 $('tabRep').onclick = () => { if (mr && mr.state === 'recording') return; show('rep'); };
 allP().then(i => $('tabLib').textContent = `Bibliotek (${i.length})`).catch(() => {});
 syncGps(); updHomeGps(); setInterval(updHomeGps, 2000);
+try { if (localStorage.getItem('pauto') === '1') setAuto(true); } catch(e){}
+setInterval(() => { if (autoOn){ if (!autoCur) autoUpdate(true); else autoUpdate(false); } }, 3000);
 $('gpsHome').onclick = () => { if (denied) retryGps(); else gpsInfo = !gpsInfo; updHomeGps(); };
 
 /* Offline: service worker cachar appen så den startar utan täckning */

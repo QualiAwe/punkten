@@ -4,7 +4,7 @@ En enkel webbapp för fältinventering. Tryck på **Punkt** och prata in ett kor
 
 ## Funktioner
 - Ljud- eller textpunkt med GPS-position i SWEREF 99 TM, med upp till 3 foton ("Spara + foto", sedan "+")
-- Fyndplats som följer med alla nya punkter tills den ändras
+- Fyndplats som följer med alla nya punkter tills den ändras. Tryck på ”Fyndplats” för automatiskt namn: närmaste ortnamn (t.ex. ”Penningknölen” eller ”Sergels torg”), som byter när du går in i ett nytt område och fungerar offline
 - Bibliotek grupperat per datum
 - Bestäm arter: gå igenom punkterna en i taget, lyssna på memot och skriv arten, med förslag från en artlista som lär sig av det du skriver
 - Rapportera: markera fynd per datum eller ett och ett, kopiera dem och öppna Artportalens import (`artportalen.se/ImportSighting`). Fynden hamnar i Granska fynd.
@@ -26,3 +26,6 @@ Höj `VERSION` i `sw.js` vid varje uppdatering, så att installerade mobiler hä
 - Färger: #004851 (mörk petrol) och #007680 (teal).
 - Rubriker: Roboto Bold. Mindre rubriker: Arial Bold. Text: Arial.
 - Typsnitten ligger i `fonts/` så att de fungerar offline. Där Arial saknas (Android) används Punkten Sans, en bantad Liberation Sans som har samma mått som Arial. Både Roboto och Liberation Sans är licensierade under SIL Open Font License (se licensfilerna i `fonts/`).
+
+## Ortnamn
+Mappen `ortnamn/` innehåller Lantmäteriets ortnamnsregister för hela Sverige (Ortnamn Nedladdning, vektor, © Lantmäteriet, CC BY 4.0), uppdelat i rutor om 100 × 100 km i SWEREF 99 TM. Varje ruta är en JSON-fil: `s` = socknar/städer, `n` = namn som `[x, y, typ, namn, socken]` där x och y är meter från rutans sydvästra hörn. Typerna står i `index.json`. Anläggningar (parker, torg, hamnar, dammar, rösen …) är med, men inte leder, stigar, vägar, spår och trafikplatser. Socknen visas som grå info i biblioteket; i Artportalen räknas socken, kommun och landskap fram ur koordinaterna. Uppdatera ungefär en gång om året.
