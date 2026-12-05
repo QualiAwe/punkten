@@ -57,11 +57,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 .namewrap{position:relative}
 #pname{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 48px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 #pname:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#pnameLbl{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px}
-.autotag{font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:1px 8px}
-.autotag[hidden]{display:none}
-#pname.auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px 2px color-mix(in srgb,var(--acc) 55%,transparent)}
-.autohint{font-size:12px;color:var(--mute);margin:6px 4px 0;line-height:1.4}
+#pnameLbl{cursor:pointer;display:inline-flex;align-items:center;min-height:28px;padding:1px 10px;margin:2px 0 4px -11px;border:1px solid transparent;border-radius:99px;transition:border-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+#pnameLbl.on{border-color:var(--acct);box-shadow:0 0 0 1px var(--acct),0 0 12px 2px color-mix(in srgb,var(--acct) 60%,transparent)}
+.autohint{font-size:12px;color:var(--mute);margin:6px 4px 0;line-height:1.4;min-height:17px}
 #pclear{position:absolute;right:2px;top:1px;min-height:44px;width:44px;padding:0;background:none;color:var(--mute);font-size:22px}
 #pclear[hidden]{display:none}
 .pn{font-weight:700}.pn.none{font-weight:400;color:var(--mute);font-style:italic}
@@ -191,12 +189,12 @@ nav button.on{color:var(--acct)}
     <button id="big" aria-label="Ny punkt"></button>
     <div class="lower">
     <div class="namebox">
-      <label for="pname" id="pnameLbl">Fyndplats <span class="autotag" id="autoTag" hidden>auto</span></label>
+      <label for="pname" id="pnameLbl">Fyndplats</label>
       <div class="namewrap">
         <input id="pname" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ange namn">
         <button id="pclear" aria-label="Töm fyndplats" hidden>×</button>
       </div>
-      <p class="autohint" id="autoHint">Tryck på ”Fyndplats” för att fylla i namnet automatiskt</p>
+      <p class="autohint" id="autoHint"></p>
     </div>
     <div class="mode" role="radiogroup" aria-label="Typ av punkt">
       <label><input type="radio" name="mode" value="audio" checked> Ljud</label>
@@ -468,9 +466,8 @@ function applyAuto(c, label, announce){
 function setAuto(on){
   autoOn = on; autoCur = null; autoPend = null;
   try { localStorage.setItem('pauto', on ? '1' : '0'); } catch(e){}
-  pn.classList.toggle('auto', on);
-  $('autoTag').hidden = !on;
-  $('autoHint').innerHTML = on ? 'Namnet följer var du är · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>' : 'Tryck på ”Fyndplats” för att fylla i namnet automatiskt';
+  $('pnameLbl').classList.toggle('on', on);
+  $('autoHint').innerHTML = on ? 'Namnet följer var du är · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>' : '';
   if (on){ if (!recent.length) $('autoHint').innerHTML = 'Väntar på GPS … · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>'; autoUpdate(true); }
 }
 $('pnameLbl').onclick = e => { e.preventDefault(); setAuto(!autoOn); };
