@@ -141,7 +141,18 @@ audio{width:100%;margin:6px 0}
 /* Rapportera */
 .help{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
 .help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
-.help ol{margin:8px 0 4px;padding-left:22px}
+.help ol,.help ul{margin:8px 0 4px;padding-left:22px}
+.help p{margin:8px 0}
+.help li{margin:3px 0}
+#om .help{padding:4px 14px;font-size:15px}
+#om .help summary{font-size:16px;min-height:48px;list-style:none;justify-content:space-between}
+#om .help summary::-webkit-details-marker{display:none}
+#om .help summary::after{content:'';width:9px;height:9px;border:solid var(--acct);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+#om .help[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+#om .help[open]{padding-bottom:10px}
+.omtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.omtop h1{margin:0}
+#brand{cursor:pointer}
 .opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:40px}
 .opt input,.rrow input,.day input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .day label{display:flex;align-items:center;gap:10px;cursor:pointer}
@@ -184,7 +195,7 @@ nav button.on{color:var(--acct)}
 <body>
 <main>
   <section id="home" class="view on">
-    <h1 class="brand">Punkten</h1>
+    <h1 class="brand" id="brand" role="button" tabindex="0" aria-label="Punkten – om appen och hjälp">Punkten</h1>
     <p class="hint" id="gpsHome">GPS: söker…</p>
     <button id="big" aria-label="Ny punkt"></button>
     <div class="lower">
@@ -259,18 +270,70 @@ nav button.on{color:var(--acct)}
     </div>
   </section>
 
-  <section id="rep" class="view">
-    <h1>Rapportera</h1>
-    <details class="help" id="repHelp">
-      <summary>Så rapporterar du till Artportalen</summary>
+  <section id="om" class="view">
+    <div class="omtop"><h1>Om Punkten</h1><button class="sec" id="omClose">Stäng</button></div>
+    <details class="help"><summary>Så fungerar Punkten</summary>
+      <p>Punkten sparar fynd i fält med exakt position, så att du kan bestämma arterna och rapportera till Artportalen senare.</p>
       <ol>
-        <li>Markera fynd nedan – en hel dag eller enstaka punkter.</li>
+        <li>Välj <b>Ljud</b> eller <b>Text</b> under knappen.</li>
+        <li>Tryck på den stora knappen. Med Ljud börjar inspelningen direkt; med Text skriver du en anteckning.</li>
+        <li>Tryck <b>Spara</b>, eller <b>Spara + foto</b> för att ta upp till tre bilder. Efter varje bild väljer du <b>+</b> för en bild till eller <b>Klar</b>.</li>
+      </ol>
+      <p>Positionen sparas i SWEREF 99 TM. Under inspelningen eller skrivandet fortsätter appen att mäta, och punkten får medelvärdet av de bästa mätningarna.</p>
+    </details>
+    <details class="help"><summary>Fyndplats</summary>
+      <p>Det du skriver i <b>Fyndplats</b> följer med alla nya punkter tills du ändrar det. I Artportalen blir fyndplatsen lokalnamnet, t.ex. ”Penningknölen”. Saknas fyndplats används datum och tid.</p>
+      <p><b>Automatiskt namn:</b> tryck på ordet <b>Fyndplats</b> så att det får en lysande ram. Då fylls närmaste ortnamn i, t.ex. ”Penningknölen”, och namnet byts när du kommer till ett nytt ställe. Skriver du själv i rutan stängs automatiken av.</p>
+      <ul>
+        <li>Namn inom 1&nbsp;km används. Bäckar, åar och vikar bara inom 100&nbsp;m, eftersom deras namn står utspridda längs vattnet.</li>
+        <li>Namn på andra sidan en sjö eller älv väljs bara om det inte finns något namn på din sida.</li>
+        <li>Byte sker först när ett nytt namn är minst 150&nbsp;m närmare och har varit det i 30&nbsp;sekunder, så att namnet inte hoppar.</li>
+        <li>Socken, kommun och landskap behövs inte i namnet – Artportalen räknar fram dem ur koordinaterna. Socknen visas som grå info i biblioteket.</li>
+      </ul>
+    </details>
+    <details class="help"><summary>GPS och noggrannhet</summary>
+      <p>Siffran efter GPS visar hur exakt positionen är just nu:</p>
+      <ul>
+        <li><b>±1–5&nbsp;m</b> grön med glöd – utmärkt</li>
+        <li><b>±6–10&nbsp;m</b> grön – bra</li>
+        <li><b>±11–15&nbsp;m</b> gul – godtagbar</li>
+        <li><b>över ±15&nbsp;m</b> röd – vänta en stund om du kan</li>
+      </ul>
+      <p>Tryck på GPS-raden för att se när senaste mätningen kom och hur många mätningar som gjorts den senaste minuten. GPS:en är igång så länge appen är öppen. Bäst noggrannhet får du under bar himmel; i Firefox på Android kan positionen ibland bli grövre än i Chrome.</p>
+    </details>
+    <details class="help"><summary>Biblioteket</summary>
+      <ul>
+        <li>Punkterna är grupperade per datum. Tryck på en rad för att fälla ut den och se koordinater, socken, ljud, text och bilder.</li>
+        <li><b>Bestäm arter</b> går igenom punkterna som saknar art. Artlistan lär sig av det du skriver och föreslår namn när du börjar skriva.</li>
+        <li><b>Välj</b> låter dig markera flera punkter eller hela dagar och radera dem. Ljud och bilder raderas också.</li>
+      </ul>
+    </details>
+    <details class="help"><summary>Rapportera till Artportalen</summary>
+      <ol>
+        <li>Gå till <b>Rapportera</b> och markera fynd – en hel dag eller enstaka punkter. Bara punkter med art och position kan markeras.</li>
         <li>Tryck <b>Skicka till Artportalen</b>. Fynden kopieras och Artportalens importsida öppnas.</li>
         <li>Logga in, klistra in i rutan och tryck <b>Importera</b>.</li>
         <li>Fynden hamnar under <b>Granska fynd</b> på ditt konto – kontrollera och publicera där.</li>
+        <li>Markera fynden som skickade i Punkten, så rapporteras de inte två gånger. Skickade fynd döljs, men kan visas igen med <b>Visa redan skickade fynd</b>.</li>
       </ol>
-      <p style="margin:6px 0 0;color:var(--mute)">Engångsinställning på Artportalen (Mina sidor → Inställningar): koordinatsystem <b>SWEREF 99 TM</b> och artnamn på <b>svenska</b>.</p>
+      <p><b>Dela</b> skickar fynden till t.ex. e-post eller en chatt, och <b>Fil</b> sparar dem som en textfil – bra om du rapporterar från datorn. <b>GeoJSON</b> exporterar alla punkter till en kartfil.</p>
+      <p><b>Engångsinställning på Artportalen</b> (Mina sidor → Inställningar): koordinatsystem <b>SWEREF 99 TM</b> och artnamn på <b>svenska</b>.</p>
     </details>
+    <details class="help"><summary>Offline</summary>
+      <p>Punkten fungerar utan täckning: appen startar, GPS:en mäter och punkter, ljud och bilder sparas i telefonen. Ortnamn och vatten hämtas för ett område i taget (100&nbsp;×&nbsp;100&nbsp;km) när du har täckning och finns sedan kvar offline. Öppna appen med automatiskt namn påslaget innan du åker till ett nytt område utan täckning.</p>
+      <p>Allt sparas bara i telefonen. Avinstalleras appen eller rensas webbläsarens data försvinner punkterna, så rapportera eller exportera dem i tid.</p>
+    </details>
+    <details class="help"><summary>Källor och licenser</summary>
+      <ul>
+        <li>Ortnamn: Ortnamn Nedladdning, vektor © Lantmäteriet, CC BY 4.0.</li>
+        <li>Vatten: Topografi 50 Nedladdning, vektor © Lantmäteriet, CC0.</li>
+        <li>Typsnitt: Roboto (Apache 2.0) och Punkten Sans, byggt på Liberation Sans (SIL Open Font License).</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="rep" class="view">
+    <h1>Rapportera</h1>
     <label class="opt"><input type="checkbox" id="showSent"> Visa redan skickade fynd</label>
     <div id="repList"></div>
     <div class="bar">
@@ -324,7 +387,7 @@ const allP = () => tx('readonly', s => s.getAll());
 const getP = id => tx('readonly', s => s.get(id));
 
 /* ---------- UI-hjälp ---------- */
-const TAB = {home: 'tabHome', rec: 'tabHome', note: 'tabHome', lib: 'tabLib', det: 'tabLib', rep: 'tabRep'};
+const TAB = {home: 'tabHome', rec: 'tabHome', note: 'tabHome', om: 'tabHome', lib: 'tabLib', det: 'tabLib', rep: 'tabRep'};
 function show(v){
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
   for (const t of ['tabHome', 'tabLib', 'tabRep']) $(t).classList.toggle('on', TAB[v] === t);
@@ -500,6 +563,7 @@ async function autoUpdate(force){
   // senaste mätningen (räknat på när svaret kom) – när man går är äldre mätningar från en annan plats
   const now = Date.now(), r15 = recent.filter(x => now - x.r < 15000);
   if (!r15.length) return;
+  $('autoHint').textContent = '';
   if (!force && now - autoLast < 2500) return;
   autoLast = now;
   const f = r15.reduce((a, b) => a.r >= b.r ? a : b), sw = toSweref(f.lat, f.lon);
@@ -519,15 +583,15 @@ async function autoUpdate(force){
 }
 function applyAuto(c, label, announce){
   autoCur = {id: c.id, label, dist: c.dist}; autoPend = null;
-  $('autoHint').innerHTML = 'Namnet följer var du är · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>';
+  $('autoHint').textContent = '';
   if (pn.value !== label){ pn.value = label; saveName(); if (announce) toast('Ny fyndplats: ' + label); }
 }
 function setAuto(on){
   autoOn = on; autoCur = null; autoPend = null;
   try { localStorage.setItem('pauto', on ? '1' : '0'); } catch(e){}
   $('pnameLbl').classList.toggle('on', on);
-  $('autoHint').innerHTML = on ? 'Namnet följer var du är · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>' : '';
-  if (on){ if (!recent.length) $('autoHint').innerHTML = 'Väntar på GPS … · <span style="white-space:nowrap">Ortnamn © Lantmäteriet, CC BY 4.0</span>'; autoUpdate(true); }
+  $('autoHint').textContent = on && !recent.length ? 'Väntar på GPS …' : '';
+  if (on) autoUpdate(true);
 }
 $('pnameLbl').onclick = e => { e.preventDefault(); setAuto(!autoOn); };
 let curName = '';
@@ -976,7 +1040,7 @@ function tsv(ids){
   const rows = ids.map(id => repItems.get(id)).filter(Boolean).sort((a, b) => a.ts - b.ts).map(p => {
     const d = new Date(p.ts), s = swOf(p), day = isoDay(d), t = hm(d);
     const comment = p.type === 'text' && p.text && clean(p.text).toLowerCase() !== p.art.toLowerCase() ? clean(p.text) : '';
-    return [clean(p.art), '', clean(p.name) ? `${clean(p.name)} - ${clean(p.art)}` : `${clean(p.art)} ${day} ${t}`, Math.round(s.E), Math.round(s.N), nogg(p.acc), day, t, day, t, comment].join('\t');
+    return [clean(p.art), '', clean(p.name) || `${day} ${t}`, Math.round(s.E), Math.round(s.N), nogg(p.acc), day, t, day, t, comment].join('\t');
   });
   return [COLS.join('\t'), ...rows].join('\r\n');
 }
@@ -1102,6 +1166,10 @@ $('exp').onclick = async () => {
 /* Flikar */
 $('tabHome').onclick = () => { if (mr && mr.state === 'recording') return; show('home'); };
 $('tabLib').onclick = () => { if (mr && mr.state === 'recording') return; show('lib'); };
+const openOm = () => { if (mr && mr.state === 'recording') return; document.querySelectorAll('#om details').forEach(d => d.open = false); show('om'); };
+$('brand').onclick = openOm;
+$('brand').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openOm(); } };
+$('omClose').onclick = () => show('home');
 $('tabRep').onclick = () => { if (mr && mr.state === 'recording') return; show('rep'); };
 allP().then(i => $('tabLib').textContent = `Bibliotek (${i.length})`).catch(() => {});
 syncGps(); updHomeGps(); setInterval(updHomeGps, 2000);
